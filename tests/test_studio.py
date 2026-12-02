@@ -153,6 +153,8 @@ def test_index_tracks_files_revisions_and_originals(project, tmp_path):
     report = index.verify(project)
     assert any(p["problem"] == "ORIGINAL MODIFIED" for p in report["problems"])
     assert contracts.check_project(project)["_studio/index.json"] == []
+    with pytest.raises(StudioError):
+        index.import_file(project, credentials_path())       # credentials can never be pulled into a project
 
 
 def test_index_knows_which_program_owns_a_file():

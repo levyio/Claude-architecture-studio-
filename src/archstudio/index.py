@@ -190,6 +190,9 @@ def import_file(project: Path, source: Path, dest_folder: str = "01_survey/origi
     source = source.expanduser()
     if not source.is_file():
         raise StudioError(f"File not found: {source}")
+    from .paths import config_dir
+    if config_dir().resolve() in source.resolve().parents:
+        raise StudioError("Files in the studio's config folder (profile, credentials) cannot be imported into a project.")
     target_dir = project / dest_folder
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / source.name

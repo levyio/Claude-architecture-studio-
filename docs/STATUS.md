@@ -6,7 +6,7 @@ Last checked 2026-12-02 on Linux x86-64, Python 3.13, 2 CPU cores, no GPU, no de
 
 | Area | Evidence |
 | --- | --- |
-| Installer | `./install.sh --yes` on a fresh clone: environment, setup, doctor and demo complete. |
+| Installer | `./install.sh --yes` on a fresh clone with an empty home folder: environment, launcher, setup, doctor and demo complete. `studio start` was then run interactively in a terminal emulator: it asked for the brief, copied and indexed the photos it was pointed to, and stopped with two agent tasks ready. |
 | Sign-up and credentials | Tests: file is 0600 in a 0700 folder outside the repo; existing values are never overwritten; set, rotate, encrypted export and import; wrong passphrase refused. |
 | Project index | Tests: import copies and leaves sources untouched; stable ids; revision bump on change; modified originals detected; owning program recognised by file type. |
 | Audit log | Tests: hash chain and signatures verify; an edited line is detected. |
