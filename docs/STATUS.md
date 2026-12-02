@@ -8,10 +8,10 @@ Last checked 2026-12-02 on Linux x86-64, Python 3.13, 2 CPU cores, no GPU, no de
 | --- | --- |
 | Installer | `./install.sh --yes` on a fresh clone with an empty home folder: environment, launcher, setup, doctor and demo complete. `studio start` was then run interactively in a terminal emulator: it asked for the brief, copied and indexed the photos it was pointed to, and stopped with two agent tasks ready. |
 | Sign-up and credentials | Tests: file is 0600 in a 0700 folder outside the repo; existing values are never overwritten; set, rotate, encrypted export and import; wrong passphrase refused. |
-| Project index | Tests: import copies and leaves sources untouched; stable ids; revision bump on change; modified originals detected; owning program recognised by file type. |
+| Project index | Tests: import copies and leaves sources untouched; an imported folder keeps its internal structure; stable ids that survive a rename or move; revision bump on change; a modified original stays flagged until its content is restored; owning program recognised by file type. |
 | Audit log | Tests: hash chain and signatures verify; an edited line is detected. |
 | Intake and RFIs | Tests: missing required answers open RFIs and hold the brief; answering closes them; pointed-to files are copied and indexed; a site measurement sets scale calibration. |
-| Department engine | Tests: dependency waves, parallel groups, automatic runs, handoffs, completion only when outputs exist, sign-off refused to agents and to a wrong PIN, return-with-comments reopens the stage. |
+| Department engine | Tests: dependency waves, parallel groups, automatic runs, handoffs, completion only when outputs exist, sign-off refused to agents and to a wrong PIN, return-with-comments reopens the stage, blocked tasks retried on the next run. Six processes updating twelve tasks at once lose no update (a per-project file lock; without it the same test loses updates). |
 | Reference room, 5000 × 4000 × 2700 mm | Tests: area exactly 20.00 m², external 5400 × 4400 mm, no overlapping wall solids. |
 | Plans | SVG sheet at 1:50 on A3 with title block; DXF R2018 on AIA layers with four real dimensions (4000, 4400, 5000, 5400), audited clean, stable ids in extended data. |
 | Elevations | Four orthographic elevations from the model. |

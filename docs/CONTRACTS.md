@@ -30,11 +30,11 @@ A single photograph cannot give accurate dimensions. Anything reconstructed from
 
 ### P3 · Originals are preserved
 
-Files the user points to are **copied** into `01_survey/originals/`. The source is never touched, and the copy is never modified: its hash is recorded and `studio index verify` reports `ORIGINAL MODIFIED` if it changes. Everything derived goes in `01_survey/derived/` or a later folder with `derived_from` pointing back.
+Files the user points to are **copied** into `01_survey/originals/`. The source is never touched, and the copy is never modified: its hash is recorded and `studio index verify` reports `ORIGINAL MODIFIED` if it changes. A scan never accepts a changed original as the new baseline. A folder is imported as one bundle that keeps its internal structure, so files that reference each other still do. Everything derived goes in `01_survey/derived/` or a later folder with `derived_from` pointing back.
 
 ### P4 · File register
 
-Every file in a project is in the index with a stable id (`F-0001`), its SHA-256, kind, owning program, discipline, stage, revision, state, the task that produced it and the files it was derived from. States follow the ISO 19650 common data environment: `WIP → SHARED → PUBLISHED → ARCHIVED`. Revisions are `P01`, `P02`… and are bumped automatically when a working file changes. Issued file names can follow `Project-Originator-Volume-Level-Type-Role-Number` (`index.suggest_name`).
+Every file in a project is in the index with a stable id (`F-0001`), its SHA-256, kind, owning program, discipline, stage, revision, state, the task that produced it and the files it was derived from. States follow the ISO 19650 common data environment: `WIP → SHARED → PUBLISHED → ARCHIVED`. Revisions are `P01`, `P02`… and are bumped automatically when a working file changes. A file that is renamed or moved inside the project keeps its id, task, state and revision: the next scan matches it by content. Issued file names can follow `Project-Originator-Volume-Level-Type-Role-Number` (`index.suggest_name`).
 
 ### P5 · Exchange formats
 
@@ -73,6 +73,10 @@ A stage report and an independent review both have to exist before a sign-off op
 ### P9 · Professional responsibility
 
 The studio produces design information. It does not certify it. Structural design, fire safety, accessibility and regulatory compliance need a qualified professional. Compliance tasks produce registers and checklists for that person; they never state that something complies.
+
+### P10 · Concurrent work
+
+Several agents may work on one project at the same time. Every change to the index, workflow state, RFI register and audit log is made under a per-project lock (`_studio/.lock`), so one agent's update cannot overwrite another's. The lock is held only for the bookkeeping, never while rendering or exporting. Two agents must still not edit the same design file at once: the department gives each task its own outputs for that reason.
 
 ## Contracts
 

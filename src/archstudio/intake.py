@@ -17,6 +17,7 @@ from typing import Any
 
 from . import audit, index, ui
 from .common import StudioError, now_iso, read_json, write_json
+from .locking import locked
 from .paths import data_dir
 from .project import STUDIO_DIR, load_project, save_project
 
@@ -55,6 +56,7 @@ def _coerce(q: dict[str, Any], raw: Any) -> Any:
     return str(raw).strip()
 
 
+@locked
 def set_answer(project: Path, question_id: str, raw: Any, actor: str = "user") -> Any:
     by_id = {q["id"]: q for q in questions()}
     q = by_id.get(question_id)
@@ -151,6 +153,7 @@ def _save_rfis(project: Path, data: dict[str, Any]) -> None:
     write_json(project / RFI_FILE, data)
 
 
+@locked
 def raise_rfi(project: Path, question: str, *, raised_by: str, blocks: list[str] | None = None,
               question_id: str = "", suggestion: str = "") -> dict[str, Any]:
     data = load_rfis(project)
@@ -172,6 +175,7 @@ def raise_rfi(project: Path, question: str, *, raised_by: str, blocks: list[str]
     return item
 
 
+@locked
 def answer_rfi(project: Path, rfi_id: str, answer: str, *, actor: str = "user",
                assumption: bool = False, _from_intake: bool = False) -> dict[str, Any]:
     data = load_rfis(project)
@@ -196,6 +200,7 @@ def open_rfis(project: Path) -> list[dict[str, Any]]:
     return [i for i in load_rfis(project)["items"] if i["status"] == "open"]
 
 
+@locked
 def sync_rfis(project: Path) -> list[dict[str, Any]]:
     """Open an RFI for every required intake answer that is still missing."""
     from . import department

@@ -121,7 +121,7 @@ def create_project(name: str, path: Path | None = None, **fields: Any) -> Path:
     save_project(project, new_project_record(name, **fields))
     gitignore = project / ".gitignore"
     if not gitignore.exists():
-        gitignore.write_text("# Large or regenerable outputs\n06_visuals/**/frames/\n*.blend1\n", encoding="utf-8")
+        gitignore.write_text("# Large or regenerable outputs\n06_visuals/**/frames/\n*.blend1\n_studio/.lock\n", encoding="utf-8")
     set_active_project(project)
     # Imported lazily: these modules import this one.
     from . import audit, department, index

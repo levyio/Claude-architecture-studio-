@@ -88,6 +88,11 @@ def test_invalid_models_are_rejected(project):
     assert any("does not fit" in p for p in problems) and any("provenance" in p for p in problems)
     with pytest.raises(StudioError):
         save_model(project, model)
+    for field, value in (("width", -900), ("height", 0), ("sill", -1)):
+        bad = rect_room_model()
+        bad["openings"][0][field] = value
+        assert validate_model(bad), f"{field}={value} must be rejected"
+    assert validate_model({"schema_version": "1.0"})              # malformed input gives problems, not a crash
 
 
 def test_plan_svg_and_dxf_carry_the_right_dimensions(tmp_path):
@@ -150,11 +155,51 @@ def test_index_tracks_files_revisions_and_originals(project, tmp_path):
     assert (first["revision"], second["revision"]) == ("P01", "P02") and first["id"] == second["id"]
     assert index.verify(project)["ok"]
     (project / entry["path"]).write_bytes(b"tampered")
-    report = index.verify(project)
-    assert any(p["problem"] == "ORIGINAL MODIFIED" for p in report["problems"])
+    for _ in range(2):                      # a scan must not accept the change as the new baseline
+        assert index.scan(project)["originals_modified"] == [entry["path"]]
+        report = index.verify(project)
+        assert any(p["problem"] == "ORIGINAL MODIFIED" for p in report["problems"])
+    assert index.find(project, entry["id"])["sha256"] == entry["sha256"]
+    (project / entry["path"]).write_bytes(b"\xff\xd8 original pixels")
+    index.scan(project)
+    assert index.verify(project)["ok"] and "integrity" not in index.find(project, entry["id"])
     assert contracts.check_project(project)["_studio/index.json"] == []
     with pytest.raises(StudioError):
         index.import_file(project, credentials_path())       # credentials can never be pulled into a project
+
+
+def test_renamed_and_moved_files_keep_their_id_and_history(project):
+    report = project / "09_reports" / "draft.md"
+    report.write_text("design statement")
+    first = index.register(project, "09_reports/draft.md", actor="compliance-reviewer", task="S3-09",
+                           title="Design statement")
+    index.update(project, first["id"], state="SHARED")
+    report.rename(project / "10_issue" / "design-statement.md")
+    result = index.scan(project)
+    assert result["moved"] == [{"id": first["id"], "from": "09_reports/draft.md", "to": "10_issue/design-statement.md"}]
+    assert result["added"] == [] and result["missing"] == []
+    moved = index.find(project, first["id"])
+    assert moved["path"] == "10_issue/design-statement.md" and moved["discipline"] == "issue"
+    assert (moved["task"], moved["title"], moved["state"], moved["revision"]) == ("S3-09", "Design statement", "SHARED", "P01")
+    assert len(index.load(project)["files"]) == 1 and index.verify(project)["ok"]
+
+
+def test_importing_a_folder_keeps_its_structure(project, tmp_path):
+    bundle = tmp_path / "scan"
+    (bundle / "buffers").mkdir(parents=True)
+    (bundle / "room.gltf").write_text('{"buffers": [{"uri": "buffers/mesh.bin"}]}')
+    (bundle / "buffers" / "mesh.bin").write_bytes(b"mesh")
+    entries = index.import_path(project, bundle)
+    assert sorted(e["path"] for e in entries) == ["01_survey/originals/scan/buffers/mesh.bin",
+                                                  "01_survey/originals/scan/room.gltf"]
+    assert all(e["role"] == "original" for e in entries)
+    again = index.import_path(project, bundle)                     # same content: nothing duplicated
+    assert [e["id"] for e in again] == [e["id"] for e in entries]
+    (bundle / "buffers" / "mesh.bin").write_bytes(b"a different mesh")
+    third = index.import_path(project, bundle)                     # changed bundle goes beside the first, whole
+    assert sorted(e["path"] for e in third) == ["01_survey/originals/scan_1/buffers/mesh.bin",
+                                                "01_survey/originals/scan_1/room.gltf"]
+    assert index.verify(project)["ok"]
 
 
 def test_index_knows_which_program_owns_a_file():
@@ -264,6 +309,42 @@ def test_concept_stage_runs_end_to_end(briefed):
     from archstudio.project import load_project
     assert load_project(briefed)["stage"] == "3"
     assert department.board(briefed)["progress"]["percent"] == 100
+
+
+def _set_many(args):
+    project, task_id = args
+    from archstudio import department as dept
+    for i in range(5):
+        dept.set_status(Path(project), task_id, "in_progress", by=f"worker-{task_id}", note=f"step {i}")
+        dept.refresh(Path(project))
+    return task_id
+
+
+def test_parallel_agents_do_not_lose_each_others_updates(briefed):
+    from concurrent.futures import ProcessPoolExecutor
+    ids = [t["id"] for t in department.tasks()][:12]
+    with ProcessPoolExecutor(max_workers=6) as pool:
+        assert sorted(pool.map(_set_many, [(str(briefed), i) for i in ids])) == sorted(ids)
+    state = department.load_state(briefed)["tasks"]
+    for i in ids:
+        assert (state[i]["status"], state[i]["by"], state[i]["note"]) == ("in_progress", f"worker-{i}", "step 4"), i
+    assert audit.verify(briefed)["ok"]                             # 60 concurrent appends, chain intact
+
+
+def test_blocked_tasks_are_retried_on_the_next_run(briefed, monkeypatch):
+    from archstudio import render
+    with monkeypatch.context() as patch:
+        patch.setattr(render, "find_blender", lambda: {"mode": "none", "path": ""})
+        department.run(briefed)
+        state = department.load_state(briefed)["tasks"]
+        assert state["S2-05"]["status"] == "blocked" and "No Blender found" in state["S2-05"]["note"]
+        assert state["S2-07"]["status"] == "waiting"               # the report waits for the visuals
+        assert "Blocked: S2-05" in department.render_board(briefed)
+    if find_blender()["mode"] == "none":
+        pytest.skip("no Blender or bpy available to recover with")
+    department.run(briefed)
+    state = department.load_state(briefed)["tasks"]
+    assert state["S2-05"]["status"] == "done" and state["S2-07"]["status"] == "done"
 
 
 def test_returning_a_stage_reopens_its_reports(briefed):

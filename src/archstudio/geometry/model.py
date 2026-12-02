@@ -183,7 +183,23 @@ def rect_room_model(width: float = 5000, depth: float = 4000, height: float = 27
 # ── Validation and facts ─────────────────────────────────────────────────────
 
 def validate_model(model: dict) -> list[str]:
-    """Return a list of problems. An empty list means the model is usable."""
+    """Return a list of problems. An empty list means the model is usable.
+
+    Two layers: the published JSON Schema (shape, types, positive sizes), then
+    the geometric rules a schema cannot express (openings fit their walls,
+    ids are unique, levels exist).
+    """
+    from ..contracts import problems as schema_problems
+    problems = [f"schema: {p}" for p in schema_problems("building-model", model)]
+    try:
+        problems += _geometry_problems(model)
+    except (KeyError, TypeError, IndexError, ValueError) as exc:
+        if not problems:                 # malformed in a way the schema did not catch
+            problems.append(f"malformed model: {type(exc).__name__}: {exc}")
+    return problems
+
+
+def _geometry_problems(model: dict) -> list[str]:
     problems: list[str] = []
     ids: set[str] = set()
     for group in ("levels", "spaces", "walls", "openings", "slabs"):
@@ -209,6 +225,9 @@ def validate_model(model: dict) -> list[str]:
         wall = walls.get(op.get("wall"))
         if not wall:
             problems.append(f"{op.get('id')}: host wall {op.get('wall')!r} not found")
+            continue
+        if op["width"] <= 0 or op["height"] <= 0 or op.get("sill", 0) < 0:
+            problems.append(f"{op['id']}: width and height must be positive and sill cannot be negative")
             continue
         half = op["width"] / 2
         if op["offset"] - half < 0 or op["offset"] + half > wall_length(wall) + 1e-6:

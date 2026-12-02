@@ -13,6 +13,7 @@ from typing import Any
 
 from . import secrets
 from .common import now_iso
+from .locking import locked
 
 LOG = "_studio/audit.jsonl"
 
@@ -28,6 +29,7 @@ def _last_hash(path: Path) -> str:
     return hashlib.sha256(last.encode()).hexdigest() if last else "0" * 64
 
 
+@locked
 def record(project: Path, event: str, data: dict[str, Any] | None = None,
            actor: str = "studio") -> dict[str, Any]:
     path = project / LOG

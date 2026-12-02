@@ -20,6 +20,7 @@ from typing import Any
 
 from . import audit, index, intake, secrets
 from .common import StudioError, now_iso, read_json, write_json
+from .locking import locked
 from .paths import data_dir
 from .project import STUDIO_DIR, load_project, save_project
 
@@ -76,6 +77,7 @@ def waves() -> dict[str, int]:
 
 # ── State ────────────────────────────────────────────────────────────────────
 
+@locked
 def init_state(project: Path) -> dict[str, Any]:
     state = {"schema_version": "1.0", "created": now_iso(), "tasks": {}}
     for t in tasks():
@@ -105,6 +107,7 @@ def _scope(project: Path) -> int:
     return SCOPE_ORDER.get(chosen, 0)
 
 
+@locked
 def refresh(project: Path) -> dict[str, Any]:
     """Recompute which tasks are waiting, ready or out of scope. Idempotent."""
     state = load_state(project)
@@ -136,6 +139,7 @@ def refresh(project: Path) -> dict[str, Any]:
     return state
 
 
+@locked
 def set_status(project: Path, task_id: str, status: str, *, by: str = "", summary: str = "",
                note: str = "", outputs: list[str] | None = None,
                agent_needed: bool | None = None) -> dict[str, Any]:
@@ -162,6 +166,7 @@ def set_status(project: Path, task_id: str, status: str, *, by: str = "", summar
 
 # ── Handoffs (the contract an agent works from) ──────────────────────────────
 
+@locked
 def handoff(project: Path, task_id: str) -> dict[str, Any]:
     t = task_by_id(task_id)
     state = load_state(project)
@@ -202,6 +207,7 @@ def handoff(project: Path, task_id: str) -> dict[str, Any]:
     return doc
 
 
+@locked
 def claim(project: Path, task_id: str, agent: str) -> dict[str, Any]:
     refresh(project)
     t = task_by_id(task_id)
@@ -214,6 +220,7 @@ def claim(project: Path, task_id: str, agent: str) -> dict[str, Any]:
     return handoff(project, t["id"])
 
 
+@locked
 def complete(project: Path, task_id: str, *, actor: str, summary: str,
              outputs: list[str] | None = None, skipped: bool = False) -> dict[str, Any]:
     t = task_by_id(task_id)
@@ -237,6 +244,7 @@ def complete(project: Path, task_id: str, *, actor: str, summary: str,
     return st
 
 
+@locked
 def approve(project: Path, task_id: str, pin: str, *, approved: bool = True, comment: str = "",
             actor: str = "user") -> dict[str, Any]:
     t = task_by_id(task_id)
@@ -368,6 +376,9 @@ def render_board(project: Path, *, color: bool = True) -> str:
         for r in b["open_rfis"]:
             lines.append(f"  {r['id']}  {r['question']}" + (f"  (blocks {', '.join(r['blocks'])})" if r["blocks"] else ""))
         lines.append("  Answer with: studio intake   or   studio rfi answer RFI-001 \"...\"")
+    stuck = [r["id"] for r in b["tasks"] if r["status"] in ("blocked", "failed")]
+    if stuck:
+        lines.append(f"Blocked: {', '.join(stuck)}   →  fix what the note says, then: studio dept run (it retries them)")
     if b["awaiting_approval"]:
         lines.append(f"Needs your sign-off: {', '.join(b['awaiting_approval'])}   →  studio approve {b['awaiting_approval'][0]}")
     return "\n".join(lines)
@@ -426,6 +437,13 @@ def run(project: Path, *, max_waves: int = 50, on_event=None) -> list[dict[str, 
     """Run every automatic task that is ready, wave after wave, until none is."""
     results: list[dict[str, Any]] = []
     attempted: set[str] = set()
+    # A task that was blocked (say, Blender was not installed yet) or that failed gets
+    # another go on every run: whatever stopped it may have been fixed since.
+    state = load_state(project)
+    for t in tasks():
+        st = state["tasks"][t["id"]]
+        if st["status"] in ("blocked", "failed") and t["runner"].startswith("auto:"):
+            set_status(project, t["id"], "waiting", note=f"Retrying after: {st['note']}"[:300])
     for wave_no in range(1, max_waves + 1):
         intake.sync_rfis(project)
         state = refresh(project)
