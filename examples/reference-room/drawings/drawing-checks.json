@@ -1,0 +1,58 @@
+{
+  "svg": {
+    "path": "<project>/04_drawings/A-100_ground-floor-plan.svg",
+    "scale": "1:50",
+    "sheet": "A3",
+    "external_width_mm": 5400.0,
+    "external_depth_mm": 4400.0
+  },
+  "dxf": {
+    "path": "<project>/04_drawings/A-100_ground-floor-plan.dxf",
+    "dxf_version": "AC1032",
+    "units": "mm",
+    "audit_errors": 0,
+    "walls": 4,
+    "doors": 1,
+    "windows": 1,
+    "dimensions": 4,
+    "dimension_values": [
+      4000.0,
+      4400.0,
+      5000.0,
+      5400.0
+    ],
+    "wall_extent_mm": [
+      5400.0,
+      4400.0
+    ],
+    "layers": [
+      "A-ANNO-DIMS",
+      "A-ANNO-TEXT",
+      "A-AREA-IDEN",
+      "A-DOOR",
+      "A-FLOR-OTLN",
+      "A-GLAZ",
+      "A-WALL"
+    ],
+    "stable_ids": [
+      "D-001",
+      "SP-001",
+      "W-001",
+      "W-002",
+      "W-003",
+      "W-004",
+      "WN-001"
+    ]
+  },
+  "archlang": {
+    "ran": true,
+    "ok": true,
+    "studio_area_m2": 20.0,
+    "archlang_area_m2": 20,
+    "diagnostics": [],
+    "files": [
+      "plan.arch",
+      "plan-archlang.svg"
+    ]
+  }
+}

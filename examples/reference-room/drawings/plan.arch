@@ -1,0 +1,10 @@
+plan "Reference room" {
+  units mm
+  grid 50
+  north up
+  dims auto all
+  room id=rsp001 at (0,0) size 5000x4000 label "Room" uses living
+  walls from rooms exterior 200 partition 100
+  door on rsp001.bottom at center width 900 swing into rsp001
+  window on rsp001.top at center width 1500
+}

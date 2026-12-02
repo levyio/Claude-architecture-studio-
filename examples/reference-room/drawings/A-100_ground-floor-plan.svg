@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica, Arial, sans-serif">
+<title>Ground floor plan — Reference room</title>
+<rect width="420" height="297" fill="#ffffff"/>
+<rect x="10" y="10" width="400" height="277" fill="none" stroke="#111" stroke-width="0.5"/>
+<g id="spaces">
+<polygon points="160.00,174.50 260.00,174.50 260.00,94.50 160.00,94.50" fill="#f6f4ee" stroke="none"/>
+</g>
+<g id="walls" fill="#2b2b2b" stroke="#111" stroke-width="0.18">
+<polygon data-id="W-001" points="156.00,174.50 264.00,174.50 264.00,178.50 156.00,178.50"/>
+<polygon data-id="W-002" points="260.00,174.50 260.00,94.50 264.00,94.50 264.00,174.50"/>
+<polygon data-id="W-003" points="264.00,94.50 156.00,94.50 156.00,90.50 264.00,90.50"/>
+<polygon data-id="W-004" points="160.00,94.50 160.00,174.50 156.00,174.50 156.00,94.50"/>
+</g>
+<g id="openings" stroke="#111" stroke-width="0.18" fill="none">
+<polygon points="201.00,174.50 219.00,174.50 219.00,178.50 201.00,178.50" fill="#ffffff" stroke="none"/>
+<line x1="201.00" y1="174.50" x2="201.00" y2="156.50" stroke-width="0.35"/>
+<path d="M 201.00 156.50 A 18.00 18.00 0 0 1 219.00 174.50" stroke-dasharray="0.8 0.6"/>
+<text x="210.00" y="184.50" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">D-001</text>
+<polygon points="225.00,94.50 195.00,94.50 195.00,90.50 225.00,90.50" fill="#ffffff" stroke="none"/>
+<line x1="225.00" y1="91.50" x2="195.00" y2="91.50"/>
+<line x1="225.00" y1="93.50" x2="195.00" y2="93.50"/>
+<line x1="225.00" y1="94.50" x2="225.00" y2="90.50"/>
+<line x1="195.00" y1="94.50" x2="195.00" y2="90.50"/>
+<text x="210.00" y="86.10" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">WN-001</text>
+</g>
+<g id="labels" fill="#111">
+<text x="210.00" y="132.00" font-size="3.5" font-weight="bold" text-anchor="middle">Room</text>
+<text x="210.00" y="136.30" font-size="2.5" text-anchor="middle">5000 × 4000</text>
+<text x="210.00" y="139.90" font-size="2.5" text-anchor="middle">20.00 m² · SP-001</text>
+</g>
+<g id="dimensions" stroke="#111" fill="none">
+<line x1="156.00" y1="178.50" x2="156.00" y2="192.50" stroke-width="0.1"/>
+<line x1="264.00" y1="178.50" x2="264.00" y2="192.50" stroke-width="0.1"/>
+<line x1="156.00" y1="192.50" x2="264.00" y2="192.50" stroke-width="0.18"/>
+<line x1="155.10" y1="193.40" x2="156.90" y2="191.60" stroke-width="0.3"/>
+<line x1="263.10" y1="193.40" x2="264.90" y2="191.60" stroke-width="0.3"/>
+<text x="210.00" y="191.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">5400</text>
+<line x1="264.00" y1="178.50" x2="278.00" y2="178.50" stroke-width="0.1"/>
+<line x1="264.00" y1="90.50" x2="278.00" y2="90.50" stroke-width="0.1"/>
+<line x1="278.00" y1="178.50" x2="278.00" y2="90.50" stroke-width="0.18"/>
+<line x1="277.10" y1="179.40" x2="278.90" y2="177.60" stroke-width="0.3"/>
+<line x1="277.10" y1="91.40" x2="278.90" y2="89.60" stroke-width="0.3"/>
+<text x="279.20" y="134.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 279.20 134.50)" stroke="none" fill="#111">4400</text>
+<line x1="160.00" y1="94.50" x2="160.00" y2="103.50" stroke-width="0.1"/>
+<line x1="260.00" y1="94.50" x2="260.00" y2="103.50" stroke-width="0.1"/>
+<line x1="160.00" y1="103.50" x2="260.00" y2="103.50" stroke-width="0.18"/>
+<line x1="159.10" y1="104.40" x2="160.90" y2="102.60" stroke-width="0.3"/>
+<line x1="259.10" y1="104.40" x2="260.90" y2="102.60" stroke-width="0.3"/>
+<text x="210.00" y="102.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">5000</text>
+<line x1="160.00" y1="174.50" x2="167.00" y2="174.50" stroke-width="0.1"/>
+<line x1="160.00" y1="94.50" x2="167.00" y2="94.50" stroke-width="0.1"/>
+<line x1="167.00" y1="174.50" x2="167.00" y2="94.50" stroke-width="0.18"/>
+<line x1="166.10" y1="175.40" x2="167.90" y2="173.60" stroke-width="0.3"/>
+<line x1="166.10" y1="95.40" x2="167.90" y2="93.60" stroke-width="0.3"/>
+<text x="168.20" y="134.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 168.20 134.50)" stroke="none" fill="#111">4000</text>
+</g>
+<g id="north" stroke="#111" fill="#111"><line x1="396" y1="33" x2="396" y2="19" stroke-width="0.3"/><polygon points="396,17 394,22 398,22"/><text x="396" y="15.5" font-size="3" text-anchor="middle" stroke="none">N</text></g>
+<g id="scalebar" stroke="#111" stroke-width="0.2"><rect x="16" y="253" width="20.0" height="1.2" fill="#111"/><rect x="36.0" y="253" width="20.0" height="1.2" fill="#fff"/><text x="16" y="252" font-size="2.2" stroke="none">0</text><text x="36.0" y="252" font-size="2.2" text-anchor="middle" stroke="none">1 m</text><text x="56.0" y="252" font-size="2.2" text-anchor="middle" stroke="none">2 m</text></g>
+<g id="titleblock" stroke="#111" stroke-width="0.35" fill="none"><line x1="10" y1="259" x2="410" y2="259"/><line x1="260" y1="259" x2="260" y2="287"/><line x1="350" y1="259" x2="350" y2="287"/></g>
+<g id="titletext" fill="#111"><text x="14" y="266" font-size="2.4">NOTES</text><text x="14" y="271" font-size="2.4">All dimensions in millimetres. Areas are net internal.</text><text x="14" y="275.5" font-size="2.4" >Geometry status: 8 synthetic. Dimensions are from measured, approved or synthetic sources.</text><text x="14" y="280" font-size="2.4">Not for construction. Architectural, structural and regulatory compliance requires professional review.</text><text x="264" y="266" font-size="2.4">PROJECT</text><text x="264" y="272" font-size="4" font-weight="bold">Reference room</text><text x="264" y="278" font-size="2.4">DRAWING</text><text x="264" y="283.5" font-size="3.4">Ground floor plan</text><text x="354" y="266" font-size="2.4">NO.</text><text x="366" y="266" font-size="3.4" font-weight="bold">A-100</text><text x="354" y="272" font-size="2.4">SCALE</text><text x="366" y="272" font-size="3">1:50 @ A3</text><text x="354" y="278" font-size="2.4">REV</text><text x="366" y="278" font-size="3">P01</text><text x="354" y="284" font-size="2.4">STATUS</text><text x="366" y="284" font-size="3">WIP</text></g>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "next": 2,
+  "items": [
+    {
+      "id": "RFI-001",
+      "question": "Unit rates for the cost plan (with source and date), or a cost per m²",
+      "question_id": "",
+      "raised_by": "cost-consultant",
+      "blocks": [],
+      "suggestion": "Optional for concept stage; needed for a cost plan.",
+      "status": "open",
+      "raised": "2026-12-02T13:13:15+00:00",
+      "answer": "",
+      "answered_by": "",
+      "answered": ""
+    }
+  ]
+}
