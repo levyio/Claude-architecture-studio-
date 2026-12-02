@@ -81,11 +81,12 @@ uv run pytest     # the test suite
 
 ## Connect an MCP client
 
-`.mcp.json` in the repository already registers three servers for Claude Code:
+`.mcp.json` in the repository already registers four servers for Claude Code (exact commands for every tool: [MCP-SETUP.md](MCP-SETUP.md)):
 
 | Server | Command | Needs |
 | --- | --- | --- |
 | `studio` | `uv run --quiet studio mcp` | nothing else |
+| `archlang` | `npx -y @chanmeng666/archlang-mcp@0.2.54` | Node.js |
 | `blender` | `uvx mcp-for-blender` | Blender open with the add-on (`uvx mcp-for-blender install-addon`) |
 | `freecad` | `uvx freecad-mcp` | FreeCAD open with the add-on and its RPC server started |
 
@@ -96,7 +97,9 @@ Add more integrations when you have their host program:
 ```sh
 studio tools list                              # everything known, with state
 studio tools show archlang                     # one integration in full
-studio tools mcp-config archlang pascal-editor --write   # add to .mcp.json; existing entries are kept
+studio tools verify                            # start each wired server and list its tools
+studio tools mcp-config --profile free --write # everything on the free path; existing entries are kept
+studio tools mcp-config pascal-editor --write  # or one at a time
 studio tools enable archlang ifc-lite          # switch on the npx cross-checks
 ```
 

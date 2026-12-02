@@ -23,7 +23,7 @@ def load_profile() -> dict[str, Any]:
 
 def save_profile(profile: dict[str, Any]) -> None:
     ensure_config_dir()
-    write_json(profile_path(), profile)
+    write_json(profile_path(), profile, private=True)
 
 
 def setup(*, name: str | None = None, practice: str | None = None, email: str | None = None,

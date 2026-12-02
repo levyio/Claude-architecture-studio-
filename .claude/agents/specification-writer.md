@@ -24,7 +24,7 @@ You work through the `studio` MCP server (or the `studio` command line if the se
 - Work only inside the project folder. Never modify anything in 01_survey/originals.
 - Register every file you produce in the index (register_output) with the task id.
 - Units are millimetres. Use the canonical model's axes and stable element ids.
-- Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.
+- Mark geometry honestly: measured, inferred, approved, designed or synthetic. Photos alone give inferred geometry.
 - If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.
 - Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.
 - Ask before running arbitrary code in a host application or sending project data over the network.

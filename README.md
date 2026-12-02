@@ -36,6 +36,7 @@ The installer sets up an isolated environment inside the folder, registers you w
 
 ```sh
 studio demo        # build the reference room end to end
+studio tools verify  # start every wired MCP server and list its tools
 studio start       # your own project: asks for your brief and files, then runs the department
 studio dept status # the board: stages, waves, who does what, progress
 studio approve S2-G  # sign off a stage (asks for your operator PIN)
@@ -65,7 +66,7 @@ Stage 2 · Concept design
     ○ S2-G   Stage 2 sign-off              project-lead           sign-off waiting
 ```
 
-Outputs of that run are in [examples/reference-room](examples/reference-room).
+Outputs of that run are in [examples/reference-room](examples/reference-room). A three-room plan written as code and taken through Pascal, IFC and Blender is in [examples/garden-studio](examples/garden-studio); [docs/WORKFLOW.md](docs/WORKFLOW.md) walks through it.
 
 ## Blender and FreeCAD (the two host programs already wired in)
 
@@ -85,7 +86,7 @@ git clone https://github.com/neka-nat/freecad-mcp.git
 
 Copy `addon/FreeCADMCP` into the FreeCAD user addon directory, restart FreeCAD, select the MCP Addon workbench and start the RPC server. See https://github.com/neka-nat/freecad-mcp for platform-specific instructions.
 
-The included [.mcp.json](.mcp.json) uses the upstream documented server commands. If registering manually instead of using the included configuration, run:
+The included [.mcp.json](.mcp.json) uses the upstream documented server commands (it also registers the studio's own server and ArchLang; see [docs/MCP-SETUP.md](docs/MCP-SETUP.md)). If registering manually instead of using the included configuration, run:
 
 ```sh
 claude mcp add --scope project --transport stdio blender -- uvx mcp-for-blender
@@ -113,14 +114,14 @@ Built and tested so far: canonical building model → plan → IFC/DXF → visua
 - Keep local services on loopback and retain approvals for arbitrary code execution.
 - The studio's own dependencies are pinned in `uv.lock`. The `uvx` commands in `.mcp.json` follow upstream and are unpinned; the registry records the versions that were checked. Audit and pin before production.
 - Inferred geometry is not a measured survey; qualified review is required for construction and compliance.
-- Of the 17 candidate tools, two were run here (ArchLang, ifc-lite). The rest have been verified upstream but still need runtime testing with their host programs.
+- Of the 17 candidate tools, four were run here with correct results (ArchLang, Pascal, ifc-lite, mesh2cad). Three more start their MCP server but need a desktop program for real work (Blender, FreeCAD, SketchUp). The rest have been verified upstream only.
 
 ## What is and is not working
 
 Read [docs/STATUS.md](docs/STATUS.md) before relying on anything. In short:
 
-- **Working and tested:** the studio core, the reference-room pipeline (plans, DXF, IFC, renders, walkthrough, schedules, reports), the MCP server, and cross-checks with ArchLang and ifc-lite.
-- **Untested here:** every integration that needs a desktop application (Blender MCP, FreeCAD, SketchUp, Pascal, 3D New Era AI and others). Their launch commands are upstream's and are recorded, but they were not run.
+- **Working and tested:** the studio core; the pipeline from a plan written as code to drawings, DXF, IFC, a Pascal scene, renders, walkthrough, schedules and reports; the MCP server; ArchLang, Pascal, ifc-lite, mesh2cad and build123d through their own MCP servers.
+- **Untested here:** every integration that needs a desktop application. The Blender, FreeCAD, SketchUp and Rhino servers start and list their tools, but no modelling call was verified without the programs. 3D New Era AI, OpenConstructionDesign and others were not started.
 - **Blocked on the free path:** SpatialLM (needs an NVIDIA GPU) and Revit (Windows and a licence).
 - **Not built yet:** reconstruction from real photos. The survey task hands that to an agent with the upstream tools; the studio has only been proven on the synthetic reference room.
 
@@ -131,6 +132,8 @@ Nothing here checks building regulations or structure. Every drawing and report 
 - [docs/INSTALL.md](docs/INSTALL.md) — installation, host programs, credentials, uninstall
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the pieces fit, with a diagram
 - [docs/DEPARTMENT.md](docs/DEPARTMENT.md) — roles, stages, every task
+- [docs/MCP-SETUP.md](docs/MCP-SETUP.md) — exact MCP install commands, the minimal config and the full wiring
+- [docs/WORKFLOW.md](docs/WORKFLOW.md) — the sample workflow, step by step, with what ran
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) — the integration matrix
 - [docs/CONTRACTS.md](docs/CONTRACTS.md) — protocols and data contracts
 - [docs/SECURITY.md](docs/SECURITY.md) — credentials, approvals, what leaves your machine

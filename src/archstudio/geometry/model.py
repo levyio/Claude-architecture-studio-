@@ -12,6 +12,8 @@ It is deliberately small and explicit:
         measured  - taken from a survey, scan or tape, with a recorded source
         inferred  - estimated (for example from photographs); NOT a dimension
         approved  - a person has confirmed it
+        designed  - proposed geometry authored as part of the design; its
+                    dimensions are the design intent, not a record of what exists
         synthetic - generated test or reference geometry
     A single photograph cannot guarantee accurate dimensions, so anything
     reconstructed from imagery starts as `inferred` with a confidence below 1.
@@ -25,7 +27,7 @@ from typing import Any
 from ..common import StudioError, now_iso, read_json, write_json
 
 SCHEMA_VERSION = "1.0"
-PROVENANCE_STATUSES = ("measured", "inferred", "approved", "synthetic")
+PROVENANCE_STATUSES = ("measured", "inferred", "approved", "designed", "synthetic")
 MODEL_FILE = "03_model/building.model.json"
 
 
@@ -301,7 +303,7 @@ def model_facts(model: dict) -> dict[str, Any]:
             "window_count": sum(1 for o in model.get("openings", []) if o["type"] == "window"),
         },
         "provenance_counts": statuses,
-        "dimensionally_reliable": set(statuses) <= {"measured", "approved", "synthetic"},
+        "dimensionally_reliable": set(statuses) <= {"measured", "approved", "designed", "synthetic"},
     }
 
 

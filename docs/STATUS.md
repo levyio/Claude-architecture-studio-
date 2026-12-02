@@ -18,23 +18,28 @@ Last checked 2026-12-02 on Linux x86-64, Python 3.13, 2 CPU cores, no GPU, no de
 | IFC | IFC4 with walls, voided openings, door, window, slab, space, quantities and provenance property sets; IfcOpenShell schema validation passes; areas and counts match the model. |
 | Renders and walkthrough | Blender 5.3 as the `bpy` module on CPU: exterior and interior stills, orbit frames, MP4 via ffmpeg, `.blend` and glTF. |
 | Schedules, quantities, reports | Room, door, window and wall schedules; quantities; brief; execution plan; site appraisal; climate baseline (EPW parser tested on a synthetic file); solar study; concept report; review; issue package with hashes. |
-| MCP server | Test starts the real server over stdio, lists 23 typed tools, calls three, and confirms a sign-off attempt is refused. `claude mcp list` shows `studio`, `blender` and `freecad` registered and awaiting your approval. |
-| ArchLang (candidate 3) | CLI 1.69.0 compiled the studio's model to SVG and reported 20 m², matching. |
-| ifc-lite (candidate 13) | CLI 0.49.4 read the studio's IFC: no geometry failures, both openings cut, 20 m² in its space schedule. |
+| MCP server | Test starts the real server over stdio, lists 24 typed tools, calls three, and confirms a sign-off attempt is refused. `claude mcp list` shows the servers in `.mcp.json` registered and awaiting your approval. |
+| ArchLang (candidate 3) | CLI 1.69.0 and MCP server 0.2.54 both ran. Plans as code are imported into the building model (`studio model import-arch`), and the model is exported back to ArchLang as a cross-check; areas agree in both directions on a three-room plan. |
+| ifc-lite (candidate 13) | CLI 0.49.4 read the studio's IFC: no geometry failures, every opening cut, areas in its space schedule. Its MCP server ran too: 161 tools, model audit 100/100. |
+| Pascal Editor (candidate 5) | Its MCP server ran headless with no account: `studio export pascal` built a three-room plan's 8 walls and 5 openings in a Pascal scene and read them back at the right lengths. The browser editor was not opened. |
+| mesh2cad (candidate 15) | Its MCP server converted a box mesh into a valid STEP solid with the exact volume. Only that simple part was tried. |
+| build123d MCP (added) | Its MCP server built and measured a solid. |
+| MCP wiring | `studio tools verify` starts each server for real and lists its tools. Nine third-party servers started here; see the *MCP server here* column in the matrix. |
 | Contracts | `studio contracts`: project files and all 27 registry entries conform to their schemas. |
 
 ## Untested (confirmed upstream, not run here)
 
-These need a desktop application, so they could not be run in a headless workspace. For each, the repository and commit exist, the licence file was read and the launch command is the one upstream documents. See [INTEGRATIONS.md](INTEGRATIONS.md).
+These need a desktop application or real imagery, so they could not be run in a headless workspace. For each, the repository and commit exist, the licence file was read and the launch command is the one upstream documents. See [INTEGRATIONS.md](INTEGRATIONS.md).
 
-OpenHouse 3D (1), Roomsmith (2), Pascal Editor (5), 3D New Era AI (6), MCP for Blender (7), Blender Skills (8), SketchUp MCP 2 (9), AutoCAD MCP (10), FreeCAD MCP (11), OpenConstructionDesign (14), mesh2cad (15), BlenderGIS (16), Ladybug (17), and the additions: RhinoMCP, Bonsai MCP, QGIS MCP, EnergyPlus MCP, OpenSCAD MCP, build123d MCP.
+- **MCP server starts, host missing:** MCP for Blender (7), FreeCAD MCP (11), SketchUp MCP 2 (9) and RhinoMCP each start here and list their tools, but every real action needs the program itself. A server that starts is not an integration that works, so these stay untested.
+- **Not started at all:** OpenHouse 3D (1), Roomsmith (2), 3D New Era AI (6), Blender Skills (8), AutoCAD MCP (10), OpenConstructionDesign (14), BlenderGIS (16), Ladybug (17), and the additions Bonsai MCP, QGIS MCP, EnergyPlus MCP and OpenSCAD MCP.
 
 Also untested:
 
 - **A live Claude Code session.** The 14 subagents and 3 slash commands are generated from the department definition and checked for consistency, but no agent task has been run by an actual agent yet.
 - **macOS and Windows.** Everything was run on Linux. The installer is written for macOS and Linux; Windows has manual steps only.
 - **A desktop Blender.** Renders were made with the `bpy` module. The code path for an installed Blender (`blender -b --python …`) uses the same script but was not run.
-- **The MCP modes of ArchLang and ifc-lite.** Their CLIs were run; their MCP servers were not.
+- **Skills.** The skill packs of ArchLang, Pascal and Blender Skills were not installed; their commands are listed in MCP-SETUP.md.
 
 ## Blocked on the free local path
 
@@ -53,7 +58,9 @@ SketchUp, Rhino and AutoCAD connectors are free, but the programs are not. They 
 - **PDF sheets.** Sheets are SVG at true scale. Convert with any SVG tool.
 - **IDS and BCF.** Listed in the exchange protocol, not produced by the studio yet. ifc-lite and Bonsai can.
 - **An interior walkthrough path.** The film is an orbit around the building.
-- **ArchLang export beyond simple plans.** The adapter covers axis-aligned rectangular rooms with centred openings.
+- **ArchLang beyond simple plans.** Import and export cover axis-aligned rectangular rooms with `walls from rooms`; the export maps centred openings only. Other plans are refused with a reason.
+- **Pascal round trip.** The model goes into Pascal; changes made in Pascal do not come back yet.
+- **Tidy dimensions on multi-room plans.** Per-room dimension chains can run through labels in small rooms.
 - **A Windows installer.**
 - **Continuous integration.** No GitHub Actions workflow is included, so no CI minutes are used. Tests run locally in about five seconds.
 

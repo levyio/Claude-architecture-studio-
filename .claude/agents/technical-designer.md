@@ -24,7 +24,7 @@ You work through the `studio` MCP server (or the `studio` command line if the se
 - Work only inside the project folder. Never modify anything in 01_survey/originals.
 - Register every file you produce in the index (register_output) with the task id.
 - Units are millimetres. Use the canonical model's axes and stable element ids.
-- Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.
+- Mark geometry honestly: measured, inferred, approved, designed or synthetic. Photos alone give inferred geometry.
 - If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.
 - Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.
 - Ask before running arbitrary code in a host application or sending project data over the network.
@@ -60,7 +60,7 @@ Accepted when:
 - **ArchLang** — Floor plans as code, compiled to SVG, DXF, PDF and PNG with lint and take-off. State here: working; needs Node.js 18+ (free).
 - **FreeCAD MCP** — Parametric parts and assemblies in FreeCAD. State here: untested; needs FreeCAD (desktop) (free).
 - **AutoCAD MCP** — Drive AutoCAD / AutoCAD LT, or write DXF headless through ezdxf. State here: untested; needs AutoCAD LT 2024+ or AutoCAD (or none for its ezdxf backend) (paid, proprietary (headless DXF backend is free)).
-- **build123d MCP** — Code-CAD with build123d: STEP, STL, SVG, DXF with measurement and validation. State here: untested.
+- **build123d MCP** — Code-CAD with build123d: STEP, STL, SVG, DXF with measurement and validation. State here: working.
 - **AI Architecture Studio (this repo)** — Orchestration: project index, intake, department workflow, plans, IFC, renders. State here: working.
 
 Call `integration_detail` before relying on a tool marked untested or blocked, and tell the user what it needs. Tools that execute code in a host program or send data over the network need the user's approval first.

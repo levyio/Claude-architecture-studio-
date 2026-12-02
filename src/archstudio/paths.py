@@ -69,7 +69,7 @@ def set_active_project(path: Path) -> None:
     ensure_config_dir()
     state = read_json(state_path(), {}) or {}
     state["active_project"] = str(path.resolve())
-    write_json(state_path(), state)
+    write_json(state_path(), state, private=True)
 
 
 def find_project(explicit: str | None = None) -> Path:

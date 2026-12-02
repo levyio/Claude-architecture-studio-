@@ -354,6 +354,23 @@ def cmd_model(args) -> int:
         save_model(project, model)
         index.register(project, MODEL_FILE, actor="concept-designer", title="Canonical building model")
         ui.ok(f"Model written: {MODEL_FILE}")
+    if args.action == "import-arch":
+        from . import external
+        if not args.file:
+            raise StudioError("usage: studio model import-arch PLAN.arch [--height 2700]")
+        src = Path(args.file).expanduser()
+        if not src.is_file():
+            raise StudioError(f"File not found: {src}")
+        dest = project / "03_model" / src.name
+        if src.resolve() != dest.resolve():
+            dest.write_bytes(src.read_bytes())
+        entry = index.register(project, f"03_model/{src.name}", actor="concept-designer", title="Plan as code (ArchLang)")
+        model = external.model_from_archlang(external.archlang_plan_json(dest), height=args.height, source=entry["id"])
+        save_model(project, model)
+        index.register(project, MODEL_FILE, actor="concept-designer", title="Canonical building model",
+                       derived_from=[entry["id"]])
+        ui.ok(f"Imported {src.name}: {len(model['spaces'])} room(s), {len(model['walls'])} wall(s), "
+              f"{len(model['openings'])} opening(s). Geometry marked 'designed'.")
     model = load_model(project)
     problems = validate_model(model)
     if args.json:
@@ -386,6 +403,18 @@ def cmd_export(args) -> int:
         from . import render
         result = render.render(project / MODEL_FILE, project / "06_visuals", walkthrough=args.walkthrough)
         ui.ok(f"Rendered with Blender {result['blender']}.")
+    if args.what == "pascal":
+        from . import external
+        report = external.pascal_push(model, project / "03_model/pascal-scene.json")
+        from .common import write_json
+        write_json(project / "03_model/pascal-check.json", report)
+        (ui.ok if report["ok"] else ui.fail)(
+            f"Pascal: {report['walls_in_pascal']}/{report['walls_sent']} walls and "
+            f"{report['openings_in_pascal']}/{report['openings_sent']} openings read back; "
+            + ("lengths match." if report["ok"] else "; ".join(report["problems"][:3]) or "lengths differ."))
+        for rel in ("03_model/pascal-scene.json", "03_model/pascal-check.json"):
+            index.register(project, rel, actor="bim-coordinator", derived_from=[MODEL_FILE], program="Pascal")
+        return 0 if report["ok"] else 1
     index.scan(project)
     return 0
 
@@ -446,12 +475,27 @@ def cmd_tools(args) -> int:
     elif args.action == "matrix":
         text = registry.matrix_markdown()
         if args.write:
-            target = repo_root() / "docs" / "INTEGRATIONS.md"
-            target.parent.mkdir(exist_ok=True)
-            target.write_text(text, encoding="utf-8")
-            ui.ok(f"Wrote {target}")
+            for target, body in registry.generated_files(repo_root()).items():
+                target.parent.mkdir(exist_ok=True)
+                target.write_text(body, encoding="utf-8")
+                ui.ok(f"Wrote {target}")
         else:
             print(text)
+    elif args.action == "verify":
+        rows = registry.verify(args.ids or None)
+        if args.json:
+            _print_json(rows)
+            return 0 if all(r["ok"] for r in rows) else 1
+        ui.heading("Starting each MCP server and listing its tools")
+        for r in rows:
+            if r["ok"]:
+                needs = f"  (needs {r['host']})" if r["host"] else ""
+                ui.ok(f"{r['id']:<16} {r['tools']:>3} tools  {r['server']} {r['version']}{ui.dim(needs)}")
+            else:
+                ui.fail(f"{r['id']:<16} {r['detail']}")
+        ui.info("")
+        ui.info("A server that starts still needs its host program open before its tools do anything.")
+        return 0 if all(r["ok"] for r in rows) else 1
     elif args.action in ("enable", "disable"):
         profile = onboarding.load_profile()
         current = set(profile.get("enabled_tools", []))
@@ -462,13 +506,17 @@ def cmd_tools(args) -> int:
         onboarding.save_profile(profile)
         ui.ok("Enabled tools: " + (", ".join(profile["enabled_tools"]) or "none"))
     elif args.action == "mcp-config":
+        if args.profile:
+            args.ids = registry.PROFILES[args.profile] + [i for i in args.ids if i not in registry.PROFILES[args.profile]]
+        if not args.ids:
+            raise StudioError("Name integrations or pass --profile minimal|free|full.")
         if args.write:
             result = registry.write_mcp_config(args.ids)
             ui.ok(f"{result['path']}: added {result['added'] or 'nothing'}; kept {result['already_present'] or 'nothing'}.")
             for s in result["skipped"]:
                 ui.warn(f"{s['id']}: {s['why']}")
         else:
-            _print_json({"mcpServers": {i: registry.mcp_entry(i) for i in args.ids}})
+            _print_json(registry.config_for(args.ids))
     elif args.action == "launch":
         return registry.launch(args.ids[0], args.extra or [])
     else:
@@ -600,7 +648,8 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument(f"--{flag}")
 
     s = add("model", cmd_model, "the canonical building model")
-    s.add_argument("action", nargs="?", default="check", choices=["check", "room", "facts"])
+    s.add_argument("action", nargs="?", default="check", choices=["check", "room", "facts", "import-arch"])
+    s.add_argument("file", nargs="?", help="a .arch plan, for import-arch")
     s.add_argument("--width", type=float, default=5000); s.add_argument("--depth", type=float, default=4000)
     s.add_argument("--height", type=float, default=2700); s.add_argument("--thickness", type=float, default=200)
     s.add_argument("--name", default="Room"); s.add_argument("--source")
@@ -608,7 +657,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--confidence", type=float, default=0.5)
 
     s = add("export", cmd_export, "write plans, IFC or renders from the model")
-    s.add_argument("what", choices=["plans", "ifc", "render", "all"]); s.add_argument("--walkthrough", type=int, default=0)
+    s.add_argument("what", choices=["plans", "ifc", "render", "all", "pascal"]); s.add_argument("--walkthrough", type=int, default=0)
 
     s = add("secrets", cmd_secrets, "the credentials file")
     s.add_argument("action", nargs="?", default="list",
@@ -618,8 +667,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("tools", cmd_tools, "integrations")
     s.add_argument("action", nargs="?", default="list",
-                   choices=["list", "show", "matrix", "enable", "disable", "mcp-config", "launch"])
+                   choices=["list", "show", "matrix", "enable", "disable", "mcp-config", "launch", "verify"])
     s.add_argument("ids", nargs="*"); s.add_argument("--write", action="store_true")
+    s.add_argument("--profile", choices=["minimal", "free", "full"])
     s.add_argument("--extra", nargs=argparse.REMAINDER)
 
     add("agents", cmd_agents, "regenerate .claude/agents and commands from the department definition")
@@ -647,7 +697,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error('usage: studio rfi raise "the question"')
     if args.command == "dept" and args.action in ("claim", "complete", "handoff") and not args.task:
         parser.error(f"`studio dept {args.action}` needs a task id")
-    if args.command == "tools" and args.action in ("show", "enable", "disable", "mcp-config", "launch") and not args.ids:
+    if args.command == "tools" and args.action in ("show", "enable", "disable", "launch") and not args.ids:
         parser.error(f"`studio tools {args.action}` needs at least one integration id")
     if args.command == "index" and args.action in ("add", "show") and not args.paths:
         parser.error(f"`studio index {args.action}` needs a path or id")
@@ -661,6 +711,15 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print()
         return 130
+    except BrokenPipeError:
+        # Output was piped into something that stopped reading (`| head`). Not an error.
+        import os
+        try:
+            sys.stdout.flush()
+        except BrokenPipeError:
+            pass
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
 
 
 if __name__ == "__main__":

@@ -79,7 +79,7 @@ flowchart TB
 - **The studio never needs an AI to do its own job.** Automatic tasks are deterministic code. Agents add judgement where it is needed: authoring a design, reconstructing a survey, writing a specification.
 - **Agents work from written handoffs, not from conversation.** A handoff lists inputs by index id, required outputs and acceptance criteria. Work is accepted only when the output files exist.
 - **Missing information is a first-class object.** An RFI names the question and the tasks it blocks. Nothing is guessed silently.
-- **Provenance is on the geometry.** Every element says whether it was measured, inferred, approved or synthetic. Drawings made from inferred geometry carry a warning in the title block.
+- **Provenance is on the geometry.** Every element says whether it was measured, inferred, approved, designed or synthetic. Drawings made from inferred geometry carry a warning in the title block.
 - **Sign-offs are human.** The MCP server has no approve tool. `studio approve` needs the operator PIN from the credentials file.
 - **Local by default.** The server speaks stdio only. The optional cross-checks that fetch packages over the network are off until you switch them on.
 - **Upstream tools stay upstream.** Nothing is vendored. The registry pins what was checked; you install the tools you want.

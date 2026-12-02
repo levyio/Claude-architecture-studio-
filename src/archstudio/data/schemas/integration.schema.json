@@ -120,6 +120,38 @@
     },
     "notes": {
       "type": "string"
+    },
+    "mcp_check": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "What happened when the MCP server was started here. calls-ok: tools were listed and real calls returned correct results. launches: the server starts and lists tools, but its tools need a host program that was not available.",
+      "required": [
+        "date",
+        "result",
+        "tools",
+        "detail"
+      ],
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "calls-ok",
+            "launches"
+          ]
+        },
+        "tools": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
     }
   }
 }

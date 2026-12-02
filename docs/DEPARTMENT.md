@@ -59,7 +59,7 @@ Options, the first model, plans, visuals and a concept report.
 
 | Wave | Task | What | Role | Kind | After | Produces |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4 | S2-01 | **Building model** — Author or update the canonical building model that satisfies the brief. Passes automatically when a valid model already exists. | concept-designer | auto | S0-02, S1-02, S1-03 | `03_model/building.model.json` |
+| 4 | S2-01 | **Building model** — Author or update the canonical building model that satisfies the brief. The usual route is plan-as-code: write an ArchLang plan, check it with ArchLang, then import it (model_import_archlang, or `studio model import-arch plan.arch`). Passes automatically when a valid model already exists. | concept-designer | auto | S0-02, S1-02, S1-03 | `03_model/building.model.json` |
 | 5 (parallel ×5) | S2-02 | **Concept plans** — Dimensioned plan sheet (SVG) and CAD file (DXF) generated from the model, read back and checked. | technical-designer | auto | S2-01 | `04_drawings/A-100_ground-floor-plan.svg`<br>`04_drawings/A-100_ground-floor-plan.dxf` |
 | 5 (parallel ×5) | S2-03 | **Concept BIM model** — IFC4 export with spaces, walls, openings, quantities and provenance, validated after writing. | bim-coordinator | auto | S2-01 | `05_bim/model.ifc`<br>`05_bim/ifc-check.json` |
 | 5 (parallel ×5) | S2-04 | **Sun and orientation study** — Window areas by orientation and sun altitude at the solstices and equinox for the site latitude. | environmental-analyst | auto | S2-01, S1-04 | `07_analysis/solar-study.md` |
@@ -110,7 +110,7 @@ The intake question *How far should the studio take this?* sets the scope: `conc
 - Work only inside the project folder. Never modify anything in 01_survey/originals.
 - Register every file you produce in the index (register_output) with the task id.
 - Units are millimetres. Use the canonical model's axes and stable element ids.
-- Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.
+- Mark geometry honestly: measured, inferred, approved, designed or synthetic. Photos alone give inferred geometry.
 - If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.
 - Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.
 - Ask before running arbitrary code in a host application or sending project data over the network.

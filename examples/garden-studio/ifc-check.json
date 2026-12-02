@@ -1,0 +1,31 @@
+{
+  "path": "<project>/05_bim/model.ifc",
+  "schema": "IFC4",
+  "length_unit": "MILLIMETRE",
+  "validation_issues": [],
+  "counts": {
+    "IfcBuildingStorey": 1,
+    "IfcWall": 8,
+    "IfcDoor": 3,
+    "IfcWindow": 2,
+    "IfcOpeningElement": 5,
+    "IfcSlab": 3,
+    "IfcSpace": 3
+  },
+  "space_areas_m2": {
+    "SP-001": 20.0,
+    "SP-002": 8.0,
+    "SP-003": 4.5
+  },
+  "elements_with_provenance": 19,
+  "matches_model": true,
+  "area_mismatches": [],
+  "ok": true,
+  "ifc_lite": {
+    "ran": true,
+    "ok": true,
+    "csg_failures": 0,
+    "hosts_with_openings": 5,
+    "unsupported_items": 0
+  }
+}

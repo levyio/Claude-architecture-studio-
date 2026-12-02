@@ -347,7 +347,7 @@
         "Provenance status is set honestly on every element"
       ],
       "scope": "concept",
-      "brief": "Author or update the canonical building model that satisfies the brief. Passes automatically when a valid model already exists."
+      "brief": "Author or update the canonical building model that satisfies the brief. The usual route is plan-as-code: write an ArchLang plan, check it with ArchLang, then import it (model_import_archlang, or `studio model import-arch plan.arch`). Passes automatically when a valid model already exists."
     },
     {
       "id": "S2-02",

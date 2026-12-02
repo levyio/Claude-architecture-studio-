@@ -237,12 +237,21 @@ def permissions_ok(path: Path | None = None) -> tuple[bool, str]:
     return True, f"owner-only ({oct(mode)})"
 
 
-def child_env(path: Path | None = None) -> dict[str, str]:
-    """Environment for a launched integration: the parent env plus set secrets."""
-    env = dict(os.environ)
-    for key, value in load(path).items():
-        if value and key not in env:
-            env[key] = value
+def child_env(names: list[str] | None = None, path: Path | None = None) -> dict[str, str]:
+    """Environment for a third-party process the studio starts.
+
+    It gets the normal environment plus ONLY the credentials named (the ones its
+    registry entry declares). The studio's own generated secrets (operator PIN,
+    audit key, backup passphrase) are removed even if they are in the environment.
+    """
+    env = {k: v for k, v in os.environ.items() if k not in GENERATORS}
+    stored = load(path)
+    for name in names or []:
+        if name in GENERATORS:
+            continue
+        value = stored.get(name)
+        if value and name not in env:
+            env[name] = value
     return env
 
 

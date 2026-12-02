@@ -24,7 +24,7 @@ You work through the `studio` MCP server (or the `studio` command line if the se
 - Work only inside the project folder. Never modify anything in 01_survey/originals.
 - Register every file you produce in the index (register_output) with the task id.
 - Units are millimetres. Use the canonical model's axes and stable element ids.
-- Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.
+- Mark geometry honestly: measured, inferred, approved, designed or synthetic. Photos alone give inferred geometry.
 - If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.
 - Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.
 - Ask before running arbitrary code in a host application or sending project data over the network.
@@ -35,7 +35,7 @@ You work through the `studio` MCP server (or the `studio` command line if the se
 
 ### S2-01 · Building model — automatic (you only step in if it is handed to you)
 
-Author or update the canonical building model that satisfies the brief. Passes automatically when a valid model already exists.
+Author or update the canonical building model that satisfies the brief. The usual route is plan-as-code: write an ArchLang plan, check it with ArchLang, then import it (model_import_archlang, or `studio model import-arch plan.arch`). Passes automatically when a valid model already exists.
 
 Produces: `03_model/building.model.json`
 
@@ -47,7 +47,7 @@ Accepted when:
 ## Tools you may reach for
 
 - **ArchLang** — Floor plans as code, compiled to SVG, DXF, PDF and PNG with lint and take-off. State here: working; needs Node.js 18+ (free).
-- **Pascal Editor** — Editable 3D building editor in the browser that agents can drive. State here: untested; needs Node.js and a WebGPU browser (free).
+- **Pascal Editor** — Editable 3D building editor in the browser that agents can drive. State here: working; needs Node.js and a WebGPU browser (free).
 - **3D New Era AI** — Walls, rooms and furniture drawn by the agent; exports PDF, SVG, DXF, GLB, OBJ. State here: untested; needs 3D New Era AI desktop app (free).
 - **AI Architecture Studio (this repo)** — Orchestration: project index, intake, department workflow, plans, IFC, renders. State here: working.
 

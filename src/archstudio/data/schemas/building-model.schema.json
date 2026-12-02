@@ -117,9 +117,10 @@
                   "measured",
                   "inferred",
                   "approved",
+                  "designed",
                   "synthetic"
                 ],
-                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. designed: proposed geometry; its dimensions are the design intent. synthetic: generated reference geometry."
               },
               "source": {
                 "type": "string",
@@ -210,9 +211,10 @@
                   "measured",
                   "inferred",
                   "approved",
+                  "designed",
                   "synthetic"
                 ],
-                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. designed: proposed geometry; its dimensions are the design intent. synthetic: generated reference geometry."
               },
               "source": {
                 "type": "string",
@@ -285,9 +287,10 @@
                   "measured",
                   "inferred",
                   "approved",
+                  "designed",
                   "synthetic"
                 ],
-                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. designed: proposed geometry; its dimensions are the design intent. synthetic: generated reference geometry."
               },
               "source": {
                 "type": "string",
@@ -360,9 +363,10 @@
                   "measured",
                   "inferred",
                   "approved",
+                  "designed",
                   "synthetic"
                 ],
-                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. designed: proposed geometry; its dimensions are the design intent. synthetic: generated reference geometry."
               },
               "source": {
                 "type": "string",

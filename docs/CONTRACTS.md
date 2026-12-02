@@ -23,6 +23,7 @@ Every element carries `provenance.status`:
 | --- | --- | --- |
 | `measured` | From a survey, scan or tape, with the source recorded | yes |
 | `approved` | A person has confirmed it | yes |
+| `designed` | Proposed geometry authored as part of the design | yes: the dimensions are the design intent |
 | `synthetic` | Generated reference or test geometry | yes, as test data |
 | `inferred` | Estimated, for example from photographs | **no** |
 
@@ -143,7 +144,7 @@ The studio server's tools take JSON-typed arguments and return a JSON object. Ex
 | Intake | `intake_status`, `intake_answer`, `rfi_list`, `rfi_raise`, `rfi_answer` |
 | Department | `department_board`, `department_next`, `department_run`, `task_claim`, `task_complete` |
 | Index | `index_search`, `index_register`, `index_import`, `index_verify` |
-| Model and outputs | `model_get`, `model_set`, `model_create_room`, `export_drawings`, `export_ifc` |
+| Model and outputs | `model_get`, `model_set`, `model_create_room`, `model_import_archlang`, `export_drawings`, `export_ifc` |
 | Integrations | `integrations_list`, `integration_detail` |
 
 There is deliberately no tool for sign-offs and no tool that reads credentials.

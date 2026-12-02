@@ -22,14 +22,23 @@ def read_json(path: Path, default: Any = None) -> Any:
         return json.load(fh)
 
 
-def write_json(path: Path, data: Any) -> None:
-    """Atomic write so an interrupted run never leaves a half-written file."""
+def write_json(path: Path, data: Any, private: bool = False) -> None:
+    """Atomic write so an interrupted run never leaves a half-written file.
+
+    Files are created owner-only and stay that way when `private` is true
+    (the profile in the config folder). Project files get normal permissions
+    so other programs and collaborators can read them.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
+        if private is False:
+            umask = os.umask(0)
+            os.umask(umask)
+            os.chmod(tmp, 0o666 & ~umask)       # an ordinary file, as any other tool would write it
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):

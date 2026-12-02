@@ -130,7 +130,7 @@ def run_execution_plan(project: Path, task: dict) -> dict:
              "- File states: WIP → SHARED → PUBLISHED → ARCHIVED (ISO 19650).\n"
              "- Revisions: P01, P02… before issue; the index bumps them when a file changes.\n"
              "- Every file is in the project index with its task, author role and source files.\n"
-             "- Geometry provenance: measured, inferred, approved or synthetic, on every element.\n"
+             "- Geometry provenance: measured, inferred, approved, designed or synthetic, on every element.\n"
              "\n## Sign-offs\n\nStage sign-offs are made by a person with the operator PIN "
              "(`studio approve <task>`). Agents cannot approve.\n")
     return {"status": "done", "outputs": [_write(project, "00_brief/project-execution-plan.md", text)],
@@ -243,8 +243,8 @@ def run_model(project: Path, task: dict) -> dict:
     if not path.is_file():
         return {"status": "needs_agent", "outputs": [],
                 "summary": "No building model yet.",
-                "note": "Needs the concept designer agent: author 03_model/building.model.json from the brief "
-                        "(or run `studio model room` for a single rectangular room)"}
+                "note": "Needs the concept designer agent: author the model from the brief "
+                        "(or yourself: `studio model import-arch plan.arch`, or `studio model room`)"}
     model = read_json(path)
     problems = validate_model(model)
     if problems:
@@ -465,7 +465,7 @@ def _review_checks(project: Path) -> list[tuple[str, bool, str]]:
     problems = validate_model(model)
     checks.append(("Building model is valid", not problems, "; ".join(problems[:3]) or "no problems"))
     facts = model_facts(model)
-    checks.append(("Dimensions come from measured, approved or synthetic geometry", facts["dimensionally_reliable"],
+    checks.append(("Dimensions come from measured, approved, designed or synthetic geometry", facts["dimensionally_reliable"],
                    ", ".join(f"{v} {k}" for k, v in facts["provenance_counts"].items())))
     ifc_path = project / "05_bim/model.ifc"
     if ifc_path.is_file():

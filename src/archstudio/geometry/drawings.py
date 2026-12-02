@@ -197,7 +197,7 @@ def plan_svg(model: dict, out: Path, *, title: str = "Ground floor plan",
     reliable = facts["dimensionally_reliable"]
     counts = ", ".join(f"{v} {k}" for k, v in sorted(facts["provenance_counts"].items()))
     note = ("Geometry status: " + counts + ". " +
-            ("Dimensions are from measured, approved or synthetic sources."
+            ("Dimensions are from measured, approved, designed or synthetic sources."
              if reliable else
              "CONTAINS INFERRED GEOMETRY — dimensions are estimates, do not scale or build from this drawing."))
     note_attrs = "" if reliable else 'fill="#b00020" font-weight="bold"'

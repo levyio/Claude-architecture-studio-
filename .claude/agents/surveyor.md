@@ -24,7 +24,7 @@ You work through the `studio` MCP server (or the `studio` command line if the se
 - Work only inside the project folder. Never modify anything in 01_survey/originals.
 - Register every file you produce in the index (register_output) with the task id.
 - Units are millimetres. Use the canonical model's axes and stable element ids.
-- Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.
+- Mark geometry honestly: measured, inferred, approved, designed or synthetic. Photos alone give inferred geometry.
 - If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.
 - Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.
 - Ask before running arbitrary code in a host application or sending project data over the network.
@@ -49,7 +49,7 @@ Accepted when:
 - **SpatialLM** — Point cloud to structured layout: walls, doors, windows, furniture boxes. State here: blocked; needs NVIDIA GPU with CUDA 12.4 (hardware).
 - **Roomsmith** — Room photos to a measured room model, scaled drawings, renders and a PDF report. State here: untested; needs Chrome or Chromium (free).
 - **OpenHouse 3D** — Listing photos to a photo-matched Blender model, renders and a walkthrough film. State here: untested; needs Blender 5.2.x (free).
-- **mesh2cad** — Mesh (STL/OBJ/PLY) to editable CAD: STEP with real planes and cylinders, plus CadQuery/OpenSCAD/FreeCAD scripts. State here: untested.
+- **mesh2cad** — Mesh (STL/OBJ/PLY) to editable CAD: STEP with real planes and cylinders, plus CadQuery/OpenSCAD/FreeCAD scripts. State here: working.
 - **AI Architecture Studio (this repo)** — Orchestration: project index, intake, department workflow, plans, IFC, renders. State here: working.
 
 Call `integration_detail` before relying on a tool marked untested or blocked, and tell the user what it needs. Tools that execute code in a host program or send data over the network need the user's approval first.

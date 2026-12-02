@@ -560,3 +560,116 @@ def test_walkthrough_film_is_rendered_and_encoded(briefed):
     assert result["frames"] == 4
     assert (briefed / "06_visuals/walkthrough.mp4").stat().st_size > 1000
     assert (briefed / "06_visuals/scene.blend").is_file() and (briefed / "06_visuals/model.glb").is_file()
+
+
+# ── MCP wiring, profiles and the plan-as-code route ──────────────────────────
+
+GARDEN_PLAN = {   # ArchLang Plan JSON for: studio 5000x4000, store 2000x4000 to its right, entry 3000x1500 below
+    "version": 1, "plan": "Garden studio", "units": "mm", "walls": [],
+    "walls_from_rooms": {"exterior": 200, "partition": 100},
+    "rooms": [
+        {"id": "studio", "label": "Studio", "uses": ["office"], "x": 0, "y": 0, "width": 5000, "height": 4000,
+         "floor_polygon": [{}, {}, {}, {}]},
+        {"id": "store", "label": "Store", "uses": ["storage"], "x": 5000, "y": 0, "width": 2000, "height": 4000,
+         "floor_polygon": [{}, {}, {}, {}]},
+        {"id": "porch", "label": "Entry", "uses": ["entry"], "x": 0, "y": 4000, "width": 3000, "height": 1500,
+         "floor_polygon": [{}, {}, {}, {}]},
+    ],
+    "openings": [
+        {"kind": "door", "id": "door_1", "x": 1500, "y": 5500, "width": 900},
+        {"kind": "door", "id": "door_2", "x": 1500, "y": 4000, "width": 900},
+        {"kind": "door", "id": "door_3", "x": 5000, "y": 2000, "width": 800},
+        {"kind": "window", "id": "window_1", "x": 2500, "y": 0, "width": 1800},
+        {"kind": "window", "id": "window_2", "x": 7000, "y": 2000, "width": 900},
+    ],
+}
+
+
+def test_archlang_plan_becomes_a_model_with_no_overlapping_walls(tmp_path):
+    from archstudio import external
+    model = external.model_from_archlang(GARDEN_PLAN)
+    assert validate_model(model) == []
+    facts = model_facts(model)
+    t = facts["totals"]
+    assert t["net_internal_area_m2"] == 32.5
+    assert (t["external_width_mm"], t["external_depth_mm"]) == (7400.0, 5900.0)
+    assert (t["door_count"], t["window_count"]) == (3, 2)
+    external_walls = [w for w in model["walls"] if w["external"]]
+    assert len(external_walls) == 6 and len(model["walls"]) == 8
+    # Exterior wall area on plan = outline perimeter x thickness + 4 corner squares (L-shaped outline).
+    band = sum(w["length_m"] for w in facts["walls"] if w["external"]) * 0.2
+    assert band == pytest.approx(25.0 * 0.2 + 4 * 0.2 * 0.2)
+    assert facts["provenance_counts"] == {"designed": 19} and facts["dimensionally_reliable"]
+    report = ifc.export_ifc(model, tmp_path / "garden.ifc")
+    assert report["ok"] and report["counts"]["IfcWall"] == 8 and report["counts"]["IfcDoor"] == 3
+    assert drawings.plan_dxf(model, tmp_path / "garden.dxf")["audit_errors"] == 0
+    # One rectangular room reproduces the reference room exactly.
+    single = dict(GARDEN_PLAN, rooms=GARDEN_PLAN["rooms"][:1], openings=[])
+    ref = model_facts(external.model_from_archlang(single))["totals"]
+    assert (ref["net_internal_area_m2"], ref["external_width_mm"], ref["external_depth_mm"]) == (20.0, 5400.0, 4400.0)
+    assert ref["wall_length_m"] == 18.8
+    with pytest.raises(StudioError):
+        external.model_from_archlang(dict(GARDEN_PLAN, walls=[{"id": "w1"}]))
+
+
+def test_mcp_profiles_and_generated_docs_are_in_step():
+    for name, ids in registry.PROFILES.items():
+        config = registry.config_for(ids)
+        assert "studio" in config["mcpServers"]
+        for tool_id in ids:
+            entry = registry.integration(tool_id)
+            assert entry["mcp"], tool_id
+            if entry["host_cost"].startswith("paid"):
+                assert name == "full", f"{tool_id} needs a paid host and must stay out of '{name}'"
+    committed = json.loads((REPO / ".mcp.json").read_text())["mcpServers"]
+    assert committed == registry.config_for(registry.PROFILES["minimal"])["mcpServers"]
+    # A connector that needs a token is started through the studio, never with the token in the config.
+    sketchup = registry.mcp_entry("sketchup-mcp2")
+    assert sketchup["args"][-3:] == ["tools", "launch", "sketchup-mcp2"] and "env" not in sketchup
+    assert registry.mcp_entry("pascal-editor")["command"] == "npx"      # no token needed locally
+    for path, body in registry.generated_files(REPO).items():
+        assert path.read_text() == body, f"run `studio tools matrix --write`: {path.name} is stale"
+    assert "claude mcp add" in registry.claude_add_command("archlang")
+
+
+def test_third_party_servers_never_receive_the_studios_own_secrets(monkeypatch):
+    secrets.set_value("SKETCHUP_MCP_TOKEN", "token-from-sketchup")
+    monkeypatch.setenv("STUDIO_OPERATOR_PIN", "11112222")
+    env = secrets.child_env(registry.integration("sketchup-mcp2")["secrets"])
+    assert env["SKETCHUP_MCP_TOKEN"] == "token-from-sketchup"
+    assert not any(name in env for name in secrets.GENERATORS)
+    assert "SKETCHUP_MCP_TOKEN" not in secrets.child_env([])
+
+
+def test_registry_records_what_the_mcp_servers_did():
+    by = {e["id"]: e for e in registry.integrations()}
+    for tool_id in ("archlang", "ifc-lite", "mesh2cad", "build123d-mcp", "pascal-editor"):
+        assert by[tool_id]["mcp_check"]["result"] == "calls-ok" and by[tool_id]["state"] == "working"
+    for tool_id in ("blender-mcp", "freecad-mcp", "sketchup-mcp2", "rhinomcp"):
+        # The server starting is not the host working: these stay untested.
+        assert by[tool_id]["mcp_check"]["result"] == "launches" and by[tool_id]["state"] == "untested"
+
+
+external_tools = pytest.mark.skipif(os.environ.get("STUDIO_TEST_EXTERNAL") != "1" or not shutil.which("npx"),
+                                    reason="set STUDIO_TEST_EXTERNAL=1 to run third-party tools (downloads from npm)")
+
+
+@external_tools
+def test_external_archlang_mcp_and_import(project, tmp_path):
+    from archstudio import external
+    rows = registry.verify(["studio", "archlang"])
+    assert [r["ok"] for r in rows] == [True, True] and rows[1]["tools"] >= 10
+    plan = tmp_path / "plan.arch"
+    plan.write_text('plan "T" {\n  units mm\n  room id=a at (0,0) size 5000x4000 uses living\n'
+                    '  walls from rooms exterior 200 partition 100\n  door on a.bottom at center width 900\n}\n')
+    model = external.model_from_archlang(external.archlang_plan_json(plan))
+    assert model_facts(model)["totals"]["net_internal_area_m2"] == 20.0 and len(model["openings"]) == 1
+
+
+@external_tools
+def test_external_pascal_receives_the_model(tmp_path):
+    from archstudio import external
+    report = external.pascal_push(external.model_from_archlang(GARDEN_PLAN), tmp_path / "scene.json")
+    assert report["ok"], report
+    assert report["walls_in_pascal"] == 8 and report["openings_in_pascal"] == 5
+    assert (tmp_path / "scene.json").stat().st_size > 1000

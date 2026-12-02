@@ -1,0 +1,471 @@
+{
+  "schema_version": "1.0",
+  "name": "Garden studio",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "axes": {
+    "x": "east",
+    "y": "north",
+    "z": "up",
+    "handedness": "right"
+  },
+  "created": "2026-12-02T14:25:38+00:00",
+  "levels": [
+    {
+      "id": "L00",
+      "name": "Ground floor",
+      "elevation": 0.0,
+      "height": 2700.0
+    }
+  ],
+  "spaces": [
+    {
+      "id": "SP-001",
+      "name": "Studio",
+      "level": "L00",
+      "function": "office",
+      "source_id": "studio",
+      "polygon": [
+        [
+          0.0,
+          1500.0
+        ],
+        [
+          5000.0,
+          1500.0
+        ],
+        [
+          5000.0,
+          5500.0
+        ],
+        [
+          0.0,
+          5500.0
+        ]
+      ],
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "SP-002",
+      "name": "Store",
+      "level": "L00",
+      "function": "storage",
+      "source_id": "store",
+      "polygon": [
+        [
+          5000.0,
+          1500.0
+        ],
+        [
+          7000.0,
+          1500.0
+        ],
+        [
+          7000.0,
+          5500.0
+        ],
+        [
+          5000.0,
+          5500.0
+        ]
+      ],
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "SP-003",
+      "name": "Entry",
+      "level": "L00",
+      "function": "entry",
+      "source_id": "porch",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          3000.0,
+          0.0
+        ],
+        [
+          3000.0,
+          1500.0
+        ],
+        [
+          0.0,
+          1500.0
+        ]
+      ],
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    }
+  ],
+  "walls": [
+    {
+      "id": "W-001",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        -200.0,
+        -100.0
+      ],
+      "end": [
+        3200.0,
+        -100.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-002",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        3000.0,
+        1400.0
+      ],
+      "end": [
+        7200.0,
+        1400.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-003",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        -200.0,
+        5600.0
+      ],
+      "end": [
+        7200.0,
+        5600.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-004",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        -100.0,
+        0.0
+      ],
+      "end": [
+        -100.0,
+        5500.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-005",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        3100.0,
+        0.0
+      ],
+      "end": [
+        3100.0,
+        1300.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-006",
+      "name": "External wall",
+      "level": "L00",
+      "start": [
+        7100.0,
+        1500.0
+      ],
+      "end": [
+        7100.0,
+        5500.0
+      ],
+      "thickness": 200.0,
+      "height": 2700.0,
+      "external": true,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-007",
+      "name": "Partition",
+      "level": "L00",
+      "start": [
+        0.0,
+        1500.0
+      ],
+      "end": [
+        3000.0,
+        1500.0
+      ],
+      "thickness": 100.0,
+      "height": 2700.0,
+      "external": false,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "W-008",
+      "name": "Partition",
+      "level": "L00",
+      "start": [
+        5000.0,
+        1500.0
+      ],
+      "end": [
+        5000.0,
+        5500.0
+      ],
+      "thickness": 100.0,
+      "height": 2700.0,
+      "external": false,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    }
+  ],
+  "openings": [
+    {
+      "id": "D-001",
+      "type": "door",
+      "wall": "W-001",
+      "offset": 1700.0,
+      "width": 900.0,
+      "height": 2100.0,
+      "sill": 0.0,
+      "source_id": "door_1",
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "D-002",
+      "type": "door",
+      "wall": "W-007",
+      "offset": 1500.0,
+      "width": 900.0,
+      "height": 2100.0,
+      "sill": 0.0,
+      "source_id": "door_2",
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "D-003",
+      "type": "door",
+      "wall": "W-008",
+      "offset": 2000.0,
+      "width": 800.0,
+      "height": 2100.0,
+      "sill": 0.0,
+      "source_id": "door_3",
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "WN-001",
+      "type": "window",
+      "wall": "W-003",
+      "offset": 2700.0,
+      "width": 1800.0,
+      "height": 1200.0,
+      "sill": 900.0,
+      "source_id": "window_1",
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "WN-002",
+      "type": "window",
+      "wall": "W-006",
+      "offset": 2000.0,
+      "width": 900.0,
+      "height": 1200.0,
+      "sill": 900.0,
+      "source_id": "window_2",
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    }
+  ],
+  "slabs": [
+    {
+      "id": "SL-001",
+      "name": "Floor, Studio",
+      "level": "L00",
+      "polygon": [
+        [
+          0.0,
+          1500.0
+        ],
+        [
+          5000.0,
+          1500.0
+        ],
+        [
+          5000.0,
+          5500.0
+        ],
+        [
+          0.0,
+          5500.0
+        ]
+      ],
+      "thickness": 200.0,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "SL-002",
+      "name": "Floor, Store",
+      "level": "L00",
+      "polygon": [
+        [
+          5000.0,
+          1500.0
+        ],
+        [
+          7000.0,
+          1500.0
+        ],
+        [
+          7000.0,
+          5500.0
+        ],
+        [
+          5000.0,
+          5500.0
+        ]
+      ],
+      "thickness": 200.0,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    },
+    {
+      "id": "SL-003",
+      "name": "Floor, Entry",
+      "level": "L00",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          3000.0,
+          0.0
+        ],
+        [
+          3000.0,
+          1500.0
+        ],
+        [
+          0.0,
+          1500.0
+        ]
+      ],
+      "thickness": 200.0,
+      "provenance": {
+        "status": "designed",
+        "source": "F-0001",
+        "confidence": 1.0,
+        "note": "From an ArchLang plan. Wall height is not in the plan: set by the importer."
+      }
+    }
+  ],
+  "modified": "2026-12-02T14:25:38+00:00"
+}

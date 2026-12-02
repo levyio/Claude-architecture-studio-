@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica, Arial, sans-serif">
+<title>Ground floor plan — Garden studio</title>
+<rect width="420" height="297" fill="#ffffff"/>
+<rect x="10" y="10" width="400" height="277" fill="none" stroke="#111" stroke-width="0.5"/>
+<g id="spaces">
+<polygon points="140.00,159.50 240.00,159.50 240.00,79.50 140.00,79.50" fill="#f6f4ee" stroke="none"/>
+<polygon points="240.00,159.50 280.00,159.50 280.00,79.50 240.00,79.50" fill="#f6f4ee" stroke="none"/>
+<polygon points="140.00,189.50 200.00,189.50 200.00,159.50 140.00,159.50" fill="#f6f4ee" stroke="none"/>
+</g>
+<g id="walls" fill="#2b2b2b" stroke="#111" stroke-width="0.18">
+<polygon data-id="W-001" points="136.00,189.50 204.00,189.50 204.00,193.50 136.00,193.50"/>
+<polygon data-id="W-002" points="200.00,159.50 284.00,159.50 284.00,163.50 200.00,163.50"/>
+<polygon data-id="W-003" points="136.00,75.50 284.00,75.50 284.00,79.50 136.00,79.50"/>
+<polygon data-id="W-004" points="136.00,189.50 136.00,79.50 140.00,79.50 140.00,189.50"/>
+<polygon data-id="W-005" points="200.00,189.50 200.00,163.50 204.00,163.50 204.00,189.50"/>
+<polygon data-id="W-006" points="280.00,159.50 280.00,79.50 284.00,79.50 284.00,159.50"/>
+<polygon data-id="W-007" points="140.00,158.50 200.00,158.50 200.00,160.50 140.00,160.50"/>
+<polygon data-id="W-008" points="239.00,159.50 239.00,79.50 241.00,79.50 241.00,159.50"/>
+</g>
+<g id="openings" stroke="#111" stroke-width="0.18" fill="none">
+<polygon points="161.00,189.50 179.00,189.50 179.00,193.50 161.00,193.50" fill="#ffffff" stroke="none"/>
+<line x1="161.00" y1="189.50" x2="161.00" y2="171.50" stroke-width="0.35"/>
+<path d="M 161.00 171.50 A 18.00 18.00 0 0 1 179.00 189.50" stroke-dasharray="0.8 0.6"/>
+<text x="170.00" y="199.50" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">D-001</text>
+<polygon points="161.00,158.50 179.00,158.50 179.00,160.50 161.00,160.50" fill="#ffffff" stroke="none"/>
+<line x1="161.00" y1="160.50" x2="161.00" y2="178.50" stroke-width="0.35"/>
+<path d="M 161.00 178.50 A 18.00 18.00 0 0 0 179.00 160.50" stroke-dasharray="0.8 0.6"/>
+<text x="170.00" y="154.10" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">D-002</text>
+<polygon points="239.00,127.50 239.00,111.50 241.00,111.50 241.00,127.50" fill="#ffffff" stroke="none"/>
+<line x1="241.00" y1="127.50" x2="257.00" y2="127.50" stroke-width="0.35"/>
+<path d="M 257.00 127.50 A 16.00 16.00 0 0 0 241.00 111.50" stroke-dasharray="0.8 0.6"/>
+<text x="233.80" y="120.30" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">D-003</text>
+<polygon points="172.00,75.50 208.00,75.50 208.00,79.50 172.00,79.50" fill="#ffffff" stroke="none"/>
+<line x1="172.00" y1="78.50" x2="208.00" y2="78.50"/>
+<line x1="172.00" y1="76.50" x2="208.00" y2="76.50"/>
+<line x1="172.00" y1="75.50" x2="172.00" y2="79.50"/>
+<line x1="208.00" y1="75.50" x2="208.00" y2="79.50"/>
+<text x="190.00" y="71.10" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">WN-001</text>
+<polygon points="280.00,128.50 280.00,110.50 284.00,110.50 284.00,128.50" fill="#ffffff" stroke="none"/>
+<line x1="283.00" y1="128.50" x2="283.00" y2="110.50"/>
+<line x1="281.00" y1="128.50" x2="281.00" y2="110.50"/>
+<line x1="280.00" y1="128.50" x2="284.00" y2="128.50"/>
+<line x1="280.00" y1="110.50" x2="284.00" y2="110.50"/>
+<text x="289.20" y="120.30" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">WN-002</text>
+</g>
+<g id="labels" fill="#111">
+<text x="190.00" y="117.00" font-size="3.5" font-weight="bold" text-anchor="middle">Studio</text>
+<text x="190.00" y="121.30" font-size="2.5" text-anchor="middle">5000 × 4000</text>
+<text x="190.00" y="124.90" font-size="2.5" text-anchor="middle">20.00 m² · SP-001</text>
+<text x="260.00" y="117.00" font-size="3.5" font-weight="bold" text-anchor="middle">Store</text>
+<text x="260.00" y="121.30" font-size="2.5" text-anchor="middle">2000 × 4000</text>
+<text x="260.00" y="124.90" font-size="2.5" text-anchor="middle">8.00 m² · SP-002</text>
+<text x="170.00" y="172.00" font-size="3.5" font-weight="bold" text-anchor="middle">Entry</text>
+<text x="170.00" y="176.30" font-size="2.5" text-anchor="middle">3000 × 1500</text>
+<text x="170.00" y="179.90" font-size="2.5" text-anchor="middle">4.50 m² · SP-003</text>
+</g>
+<g id="dimensions" stroke="#111" fill="none">
+<line x1="136.00" y1="193.50" x2="136.00" y2="207.50" stroke-width="0.1"/>
+<line x1="284.00" y1="193.50" x2="284.00" y2="207.50" stroke-width="0.1"/>
+<line x1="136.00" y1="207.50" x2="284.00" y2="207.50" stroke-width="0.18"/>
+<line x1="135.10" y1="208.40" x2="136.90" y2="206.60" stroke-width="0.3"/>
+<line x1="283.10" y1="208.40" x2="284.90" y2="206.60" stroke-width="0.3"/>
+<text x="210.00" y="206.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">7400</text>
+<line x1="284.00" y1="193.50" x2="298.00" y2="193.50" stroke-width="0.1"/>
+<line x1="284.00" y1="75.50" x2="298.00" y2="75.50" stroke-width="0.1"/>
+<line x1="298.00" y1="193.50" x2="298.00" y2="75.50" stroke-width="0.18"/>
+<line x1="297.10" y1="194.40" x2="298.90" y2="192.60" stroke-width="0.3"/>
+<line x1="297.10" y1="76.40" x2="298.90" y2="74.60" stroke-width="0.3"/>
+<text x="299.20" y="134.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 299.20 134.50)" stroke="none" fill="#111">5900</text>
+<line x1="140.00" y1="79.50" x2="140.00" y2="88.50" stroke-width="0.1"/>
+<line x1="240.00" y1="79.50" x2="240.00" y2="88.50" stroke-width="0.1"/>
+<line x1="140.00" y1="88.50" x2="240.00" y2="88.50" stroke-width="0.18"/>
+<line x1="139.10" y1="89.40" x2="140.90" y2="87.60" stroke-width="0.3"/>
+<line x1="239.10" y1="89.40" x2="240.90" y2="87.60" stroke-width="0.3"/>
+<text x="190.00" y="87.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">5000</text>
+<line x1="140.00" y1="159.50" x2="147.00" y2="159.50" stroke-width="0.1"/>
+<line x1="140.00" y1="79.50" x2="147.00" y2="79.50" stroke-width="0.1"/>
+<line x1="147.00" y1="159.50" x2="147.00" y2="79.50" stroke-width="0.18"/>
+<line x1="146.10" y1="160.40" x2="147.90" y2="158.60" stroke-width="0.3"/>
+<line x1="146.10" y1="80.40" x2="147.90" y2="78.60" stroke-width="0.3"/>
+<text x="148.20" y="119.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 148.20 119.50)" stroke="none" fill="#111">4000</text>
+<line x1="240.00" y1="79.50" x2="240.00" y2="88.50" stroke-width="0.1"/>
+<line x1="280.00" y1="79.50" x2="280.00" y2="88.50" stroke-width="0.1"/>
+<line x1="240.00" y1="88.50" x2="280.00" y2="88.50" stroke-width="0.18"/>
+<line x1="239.10" y1="89.40" x2="240.90" y2="87.60" stroke-width="0.3"/>
+<line x1="279.10" y1="89.40" x2="280.90" y2="87.60" stroke-width="0.3"/>
+<text x="260.00" y="87.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">2000</text>
+<line x1="240.00" y1="159.50" x2="247.00" y2="159.50" stroke-width="0.1"/>
+<line x1="240.00" y1="79.50" x2="247.00" y2="79.50" stroke-width="0.1"/>
+<line x1="247.00" y1="159.50" x2="247.00" y2="79.50" stroke-width="0.18"/>
+<line x1="246.10" y1="160.40" x2="247.90" y2="158.60" stroke-width="0.3"/>
+<line x1="246.10" y1="80.40" x2="247.90" y2="78.60" stroke-width="0.3"/>
+<text x="248.20" y="119.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 248.20 119.50)" stroke="none" fill="#111">4000</text>
+<line x1="140.00" y1="159.50" x2="140.00" y2="168.50" stroke-width="0.1"/>
+<line x1="200.00" y1="159.50" x2="200.00" y2="168.50" stroke-width="0.1"/>
+<line x1="140.00" y1="168.50" x2="200.00" y2="168.50" stroke-width="0.18"/>
+<line x1="139.10" y1="169.40" x2="140.90" y2="167.60" stroke-width="0.3"/>
+<line x1="199.10" y1="169.40" x2="200.90" y2="167.60" stroke-width="0.3"/>
+<text x="170.00" y="167.50" font-size="2.5" text-anchor="middle" stroke="none" fill="#111">3000</text>
+<line x1="140.00" y1="189.50" x2="147.00" y2="189.50" stroke-width="0.1"/>
+<line x1="140.00" y1="159.50" x2="147.00" y2="159.50" stroke-width="0.1"/>
+<line x1="147.00" y1="189.50" x2="147.00" y2="159.50" stroke-width="0.18"/>
+<line x1="146.10" y1="190.40" x2="147.90" y2="188.60" stroke-width="0.3"/>
+<line x1="146.10" y1="160.40" x2="147.90" y2="158.60" stroke-width="0.3"/>
+<text x="148.20" y="174.50" font-size="2.5" text-anchor="middle" transform="rotate(-90 148.20 174.50)" stroke="none" fill="#111">1500</text>
+</g>
+<g id="north" stroke="#111" fill="#111"><line x1="396" y1="33" x2="396" y2="19" stroke-width="0.3"/><polygon points="396,17 394,22 398,22"/><text x="396" y="15.5" font-size="3" text-anchor="middle" stroke="none">N</text></g>
+<g id="scalebar" stroke="#111" stroke-width="0.2"><rect x="16" y="253" width="20.0" height="1.2" fill="#111"/><rect x="36.0" y="253" width="20.0" height="1.2" fill="#fff"/><text x="16" y="252" font-size="2.2" stroke="none">0</text><text x="36.0" y="252" font-size="2.2" text-anchor="middle" stroke="none">1 m</text><text x="56.0" y="252" font-size="2.2" text-anchor="middle" stroke="none">2 m</text></g>
+<g id="titleblock" stroke="#111" stroke-width="0.35" fill="none"><line x1="10" y1="259" x2="410" y2="259"/><line x1="260" y1="259" x2="260" y2="287"/><line x1="350" y1="259" x2="350" y2="287"/></g>
+<g id="titletext" fill="#111"><text x="14" y="266" font-size="2.4">NOTES</text><text x="14" y="271" font-size="2.4">All dimensions in millimetres. Areas are net internal.</text><text x="14" y="275.5" font-size="2.4" >Geometry status: 19 designed. Dimensions are from measured, approved, designed or synthetic sources.</text><text x="14" y="280" font-size="2.4">Not for construction. Architectural, structural and regulatory compliance requires professional review.</text><text x="264" y="266" font-size="2.4">PROJECT</text><text x="264" y="272" font-size="4" font-weight="bold">Garden studio</text><text x="264" y="278" font-size="2.4">DRAWING</text><text x="264" y="283.5" font-size="3.4">Ground floor plan</text><text x="354" y="266" font-size="2.4">NO.</text><text x="366" y="266" font-size="3.4" font-weight="bold">A-100</text><text x="354" y="272" font-size="2.4">SCALE</text><text x="366" y="272" font-size="3">1:50 @ A3</text><text x="354" y="278" font-size="2.4">REV</text><text x="366" y="278" font-size="3">P01</text><text x="354" y="284" font-size="2.4">STATUS</text><text x="366" y="284" font-size="3">WIP</text></g>
+</svg>

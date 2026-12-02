@@ -5,42 +5,44 @@ Checked on 2026-12-02. *Working* means it ran in this repository's tests or pipe
 
 A free connector does not make its host application free: see the Host column.
 
+The *MCP server here* column records what happened when the server itself was started in this repository's workspace: *calls OK* means tools were listed and real calls returned correct results; *starts* means it launches and lists its tools but they need a host program that was not available.
+
 ## The 17 candidates from the brief
 
-| # | Tool | What it is | Licence | Host needed | Platforms | GPU | State |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [OpenHouse 3D](https://github.com/yunfanye/openhouse-3d) | cli + agent workflow | MIT (code). Example assets are licensed separately: see ASSET_LICENSES.md upstream | Blender 5.2.x (free) | macOS, Linux, Windows | optional (CPU, Metal, OptiX, CUDA, HIP, oneAPI) | Untested |
-| 2 | [Roomsmith](https://github.com/Rumeasiyan/roomsmith) | claude-code agents + cli | MIT | Chrome or Chromium (free) | macOS, Linux, Windows | no | Untested |
-| 3 | [ArchLang](https://github.com/ChanMeng666/archlang) | mcp-server + cli + skills | MIT | Node.js 18+ (free) | macOS, Linux, Windows | no | **Working** |
-| 4 | [SpatialLM](https://github.com/manycore-research/SpatialLM) | research model (library) | Llama 3.2 Community License (repo LICENSE.txt). Check each model card for the weights' licence before use | NVIDIA GPU with CUDA 12.4 (hardware) | Linux with NVIDIA GPU | required (CUDA 12.4) | **Blocked** |
-| 5 | [Pascal Editor](https://github.com/pascalorg/editor) | mcp-server + web editor + skills | MIT | Node.js and a WebGPU browser (free) | macOS, Linux, Windows | no | Untested |
-| 6 | [3D New Era AI](https://github.com/leandrodaf/3d-new-era-ai) | desktop app with MCP | Apache-2.0 (LICENSE-APACHE in repo) | 3D New Era AI desktop app (free) | macOS, Linux, Windows | no | Untested |
-| 7 | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | mcp-server + blender add-on | GPL-3.0-or-later (PyPI metadata). The repo also carries LICENSE-MIT and TERMS_AND_CONDITIONS.md | Blender (desktop) (free) | macOS, Linux, Windows | no | Untested |
-| 8 | [Blender Skills](https://github.com/EL4CTEO/blender-skills) | agent skills | MIT | Blender 5.2 LTS or newer (free) | macOS, Linux, Windows | no | Untested |
-| 9 | [SketchUp MCP 2](https://github.com/zinin/sketchup-mcp2) | mcp-server + sketchup extension | MIT | SketchUp desktop (viewport screenshots need SketchUp 2026+) (paid, proprietary) | macOS, Windows | no | Untested |
-| 10 | [AutoCAD MCP](https://github.com/thewisekape/autocad-mcp) | mcp-server | Apache-2.0 | AutoCAD LT 2024+ or AutoCAD (or none for its ezdxf backend) (paid, proprietary (headless DXF backend is free)) | Windows for AutoCAD backends; any for headless DXF | no | Untested |
-| 11 | [FreeCAD MCP](https://github.com/neka-nat/freecad-mcp) | mcp-server + freecad add-on | MIT | FreeCAD (desktop) (free) | macOS, Linux, Windows | no | Untested |
-| 12 | [rvt-mcp (bimwright)](https://github.com/bimwright/rvt-mcp) | mcp-server + revit add-in | Apache-2.0 | Autodesk Revit 2022-2027 (paid, proprietary) | Windows only | no | **Blocked** |
-| 13 | [ifc-lite](https://github.com/LTplus-AG/ifc-lite) | cli + mcp-server + sdk | MPL-2.0 | Node.js (free) | macOS, Linux, Windows | no | **Working** |
-| 14 | [OpenConstructionDesign](https://github.com/datadrivenconstruction/OpenConstructionDesign) | desktop app with MCP | AGPL-3.0 (a commercial licence is offered upstream; data has its own DATA_LICENSES.md) | OpenConstructionDesign app (free) | Windows x64, Linux x64, macOS (beta) | no | Untested |
-| 15 | [mesh2cad](https://github.com/emirmrkaljevic/mesh2cad) | cli + mcp-server | MIT | none | macOS, Linux, Windows | no | Untested |
-| 16 | [BlenderGIS](https://github.com/domlysz/BlenderGIS) | blender add-on | GPL-3.0 | Blender (desktop) (free) | macOS, Linux, Windows | no | Untested |
-| 17 | [Ladybug (ladybug-core)](https://github.com/ladybug-tools/ladybug) | library | AGPL-3.0 | none | macOS, Linux, Windows | no | Untested |
+| # | Tool | What it is | Licence | Host needed | Platforms | GPU | MCP server here | State |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | [OpenHouse 3D](https://github.com/yunfanye/openhouse-3d) | cli + agent workflow | MIT (code). Example assets are licensed separately: see ASSET_LICENSES.md upstream | Blender 5.2.x (free) | macOS, Linux, Windows | optional (CPU, Metal, OptiX, CUDA, HIP, oneAPI) | no MCP server | Untested |
+| 2 | [Roomsmith](https://github.com/Rumeasiyan/roomsmith) | claude-code agents + cli | MIT | Chrome or Chromium (free) | macOS, Linux, Windows | no | no MCP server | Untested |
+| 3 | [ArchLang](https://github.com/ChanMeng666/archlang) | mcp-server + cli + skills | MIT | Node.js 18+ (free) | macOS, Linux, Windows | no | calls OK, 12 tools | **Working** |
+| 4 | [SpatialLM](https://github.com/manycore-research/SpatialLM) | research model (library) | Llama 3.2 Community License (repo LICENSE.txt). Check each model card for the weights' licence before use | NVIDIA GPU with CUDA 12.4 (hardware) | Linux with NVIDIA GPU | required (CUDA 12.4) | no MCP server | **Blocked** |
+| 5 | [Pascal Editor](https://github.com/pascalorg/editor) | mcp-server + web editor + skills | MIT | Node.js and a WebGPU browser (free) | macOS, Linux, Windows | no | calls OK, 89 tools | **Working** |
+| 6 | [3D New Era AI](https://github.com/leandrodaf/3d-new-era-ai) | desktop app with MCP | Apache-2.0 (LICENSE-APACHE in repo) | 3D New Era AI desktop app (free) | macOS, Linux, Windows | no | not run | Untested |
+| 7 | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | mcp-server + blender add-on | GPL-3.0-or-later (PyPI metadata). The repo also carries LICENSE-MIT and TERMS_AND_CONDITIONS.md | Blender (desktop) (free) | macOS, Linux, Windows | no | starts, 12 tools | Untested |
+| 8 | [Blender Skills](https://github.com/EL4CTEO/blender-skills) | agent skills | MIT | Blender 5.2 LTS or newer (free) | macOS, Linux, Windows | no | no MCP server | Untested |
+| 9 | [SketchUp MCP 2](https://github.com/zinin/sketchup-mcp2) | mcp-server + sketchup extension | MIT | SketchUp desktop (viewport screenshots need SketchUp 2026+) (paid, proprietary) | macOS, Windows | no | starts, 20 tools | Untested |
+| 10 | [AutoCAD MCP](https://github.com/thewisekape/autocad-mcp) | mcp-server | Apache-2.0 | AutoCAD LT 2024+ or AutoCAD (or none for its ezdxf backend) (paid, proprietary (headless DXF backend is free)) | Windows for AutoCAD backends; any for headless DXF | no | no MCP server | Untested |
+| 11 | [FreeCAD MCP](https://github.com/neka-nat/freecad-mcp) | mcp-server + freecad add-on | MIT | FreeCAD (desktop) (free) | macOS, Linux, Windows | no | starts, 18 tools | Untested |
+| 12 | [rvt-mcp (bimwright)](https://github.com/bimwright/rvt-mcp) | mcp-server + revit add-in | Apache-2.0 | Autodesk Revit 2022-2027 (paid, proprietary) | Windows only | no | no MCP server | **Blocked** |
+| 13 | [ifc-lite](https://github.com/LTplus-AG/ifc-lite) | cli + mcp-server + sdk | MPL-2.0 | Node.js (free) | macOS, Linux, Windows | no | calls OK, 161 tools | **Working** |
+| 14 | [OpenConstructionDesign](https://github.com/datadrivenconstruction/OpenConstructionDesign) | desktop app with MCP | AGPL-3.0 (a commercial licence is offered upstream; data has its own DATA_LICENSES.md) | OpenConstructionDesign app (free) | Windows x64, Linux x64, macOS (beta) | no | not run | Untested |
+| 15 | [mesh2cad](https://github.com/emirmrkaljevic/mesh2cad) | cli + mcp-server | MIT | none | macOS, Linux, Windows | no | calls OK, 8 tools | **Working** |
+| 16 | [BlenderGIS](https://github.com/domlysz/BlenderGIS) | blender add-on | GPL-3.0 | Blender (desktop) (free) | macOS, Linux, Windows | no | no MCP server | Untested |
+| 17 | [Ladybug (ladybug-core)](https://github.com/ladybug-tools/ladybug) | library | AGPL-3.0 | none | macOS, Linux, Windows | no | no MCP server | Untested |
 
 ## Added by this repository
 
-| Tool | What it is | Licence | Host needed | State |
-| --- | --- | --- | --- | --- |
-| AI Architecture Studio (this repo) | mcp-server + cli | see repository | none | **Working** |
-| [ezdxf](https://github.com/mozman/ezdxf) | library | MIT | none | **Working** |
-| [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | library | LGPL-3.0-or-later | none | **Working** |
-| Blender as a Python module (bpy) | library | GPL-3.0 | none | **Working** |
-| [RhinoMCP](https://github.com/jingcheng-chen/rhinomcp) | mcp-server + rhino plug-in | MIT | Rhino 8.20+ (paid, proprietary) | Untested |
-| [Bonsai MCP](https://github.com/JotaDeRodriguez/Bonsai_mcp) | mcp-server + blender add-on | MIT | Blender 4.0+ with the Bonsai add-on (free) | Untested |
-| [QGIS MCP](https://github.com/jjsantos01/qgis_mcp) | mcp-server + qgis plug-in | no licence file in the repository | QGIS 3.x (free) | Untested |
-| [EnergyPlus MCP (LBNL)](https://github.com/LBNL-ETA/EnergyPlus-MCP) | mcp-server (docker) | LBNL licence (BSD-style, see License.txt upstream) | Docker (free) | Untested |
-| [OpenSCAD MCP Server](https://github.com/jhacksman/OpenSCAD-MCP-Server) | mcp-server | MIT | OpenSCAD (free) | Untested |
-| [build123d MCP](https://github.com/pzfreo/build123d-mcp) | mcp-server | Apache-2.0 | none | Untested |
+| Tool | What it is | Licence | Host needed | MCP server here | State |
+| --- | --- | --- | --- | --- | --- |
+| AI Architecture Studio (this repo) | mcp-server + cli | see repository | none | calls OK, 24 tools | **Working** |
+| [ezdxf](https://github.com/mozman/ezdxf) | library | MIT | none | no MCP server | **Working** |
+| [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | library | LGPL-3.0-or-later | none | no MCP server | **Working** |
+| Blender as a Python module (bpy) | library | GPL-3.0 | none | no MCP server | **Working** |
+| [RhinoMCP](https://github.com/jingcheng-chen/rhinomcp) | mcp-server + rhino plug-in | MIT | Rhino 8.20+ (paid, proprietary) | starts, 73 tools | Untested |
+| [Bonsai MCP](https://github.com/JotaDeRodriguez/Bonsai_mcp) | mcp-server + blender add-on | MIT | Blender 4.0+ with the Bonsai add-on (free) | no MCP server | Untested |
+| [QGIS MCP](https://github.com/jjsantos01/qgis_mcp) | mcp-server + qgis plug-in | no licence file in the repository | QGIS 3.x (free) | no MCP server | Untested |
+| [EnergyPlus MCP (LBNL)](https://github.com/LBNL-ETA/EnergyPlus-MCP) | mcp-server (docker) | LBNL licence (BSD-style, see License.txt upstream) | Docker (free) | no MCP server | Untested |
+| [OpenSCAD MCP Server](https://github.com/jhacksman/OpenSCAD-MCP-Server) | mcp-server | MIT | OpenSCAD (free) | no MCP server | Untested |
+| [build123d MCP](https://github.com/pzfreo/build123d-mcp) | mcp-server | Apache-2.0 | none | calls OK, 48 tools | **Working** |
 
 ## Detail
 
@@ -50,6 +52,7 @@ A free connector does not make its host application free: see the Host column.
 - **State:** working — Exercised by this repository's test suite on Linux, Python 3.13.
 - **Install:** `./install.sh`
 - **MCP:** `uv run --quiet studio mcp`
+- **MCP server started here (2026-12-02):** Started over stdio in the test suite; studio_status, model_get and a refused sign-off were called.
 - **Network:** none at run time
 
 ### ezdxf
@@ -87,7 +90,7 @@ A free connector does not make its host application free: see the Host column.
 - **Install:** `git clone https://github.com/yunfanye/openhouse-3d` · `python -m pip install -e '.[dev]'`
 - **MCP:** none ready-made
 - **Network:** package download on install
-- **Notes:** No MCP server: it is a Blender pipeline an agent drives through its AGENTS.md. Upstream asks you to record photo rights before use. Upstream tests with Blender 5.2.1.
+- **Notes:** It is a Blender pipeline an agent drives through its AGENTS.md, not a server. Upstream asks you to record photo rights before use. Upstream tests with Blender 5.2.1.
 
 ### Roomsmith
 
@@ -103,11 +106,12 @@ A free connector does not make its host application free: see the Host column.
 ### ArchLang
 
 - **Does:** Floor plans as code, compiled to SVG, DXF, PDF and PNG with lint and take-off
-- **State:** working — CLI 1.69.0 compiled the reference room here to SVG and DXF and reported 20 m2, matching the studio model. The MCP server package was not exercised.
+- **State:** working — CLI 1.69.0 compiled the reference room here to SVG and DXF and reported 20 m2, matching the studio model. Its MCP server (0.2.54) also ran here and answered `describe` and `compile`.
 - **Pinned commit:** `6ccee93e5804`
 - **Package:** `@chanmeng666/archlang` 1.69.0 (npm)
 - **Install:** `claude mcp add archlang -- npx -y @chanmeng666/archlang-mcp` · `npx -y skills add ChanMeng666/archlang --yes`
 - **MCP:** `npx -y @chanmeng666/archlang-mcp@0.2.54`
+- **MCP server started here (2026-12-02):** Server 0.2.54 started with npx; `describe` and `compile` returned the reference room (20 m2, SVG).
 - **Network:** package download on install
 - **Notes:** Upstream also offers a hosted MCP endpoint; the studio uses the local one. ArchLang's Y axis points down; the studio adapter converts.
 
@@ -125,21 +129,22 @@ A free connector does not make its host application free: see the Host column.
 ### Pascal Editor
 
 - **Does:** Editable 3D building editor in the browser that agents can drive
-- **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
+- **State:** working — Its local MCP server ran here with no editor window and no account: the studio pushed the reference room's walls into a Pascal scene and read them back at the right lengths. The browser editor (WebGPU) itself was not opened.
 - **Pinned commit:** `f0015e842542`
 - **Package:** `@pascal-app/cli` 1.1.6 (npm)
-- **Install:** `npx @pascal-app/cli editor` · `claude mcp add --scope user pascal -- npx --yes --package=@pascal-app/cli pascal mcp connect`
+- **Install:** `claude mcp add --scope user pascal -- npx --yes --package=@pascal-app/cli pascal mcp connect` · `npx @pascal-app/cli editor` · `/plugin marketplace add pascalorg/editor`
 - **MCP:** `npx --yes --package=@pascal-app/cli@1.1.6 pascal mcp connect`
+- **MCP server started here (2026-12-02):** Server started with npx (CLI 1.1.6) with no editor window; `add_wall` built the reference room's four walls and `get_walls` returned lengths 5.4, 4, 5.4, 4 m. GLB export is refused in headless mode by upstream.
 - **Network:** package download on install
 - **Credentials slot:** `PASCAL_API_KEY`
-- **Notes:** Local use needs no account or key. The API key is only for the hosted workspace.
+- **Notes:** Local use needs no account or key; the API key slot is only for the hosted workspace. `npx @pascal-app/cli editor` opens the browser editor, which is optional: the MCP server works without it.
 
 ### 3D New Era AI
 
 - **Does:** Walls, rooms and furniture drawn by the agent; exports PDF, SVG, DXF, GLB, OBJ
 - **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
 - **Pinned commit:** `7bf2cdacea44`
-- **Install:** Install the app from the upstream releases page · `claude mcp add --transport http newera http://127.0.0.1:7878/mcp`
+- **Install:** Install the app from the upstream releases page · `claude mcp add --transport http newera http://127.0.0.1:7878/mcp` · `/plugin marketplace add leandrodaf/3d-new-era-ai`
 - **MCP:** HTTP at `http://127.0.0.1:7878/mcp`
 - **Network:** package download on install
 - **Notes:** The MCP endpoint is served by the running app on loopback. Imports Sweet Home 3D files.
@@ -147,11 +152,12 @@ A free connector does not make its host application free: see the Host column.
 ### MCP for Blender
 
 - **Does:** Drive an open Blender session: model, materials, render
-- **State:** untested — Package mcp-for-blender 2.4.1 exists on PyPI and the launch command is upstream's. Needs a running Blender with the add-on, so it was not run in this headless workspace.
+- **State:** untested — The MCP server (mcp-for-blender 2.4.1) starts here and lists 12 tools, but every real action needs a running Blender with the add-on, which this headless workspace does not have. No modelling call has been verified.
 - **Pinned commit:** `76da658ff1de`
 - **Package:** `mcp-for-blender` 2.4.1 (pypi)
-- **Install:** `uvx mcp-for-blender setup` · `uvx mcp-for-blender install-addon`
+- **Install:** `uvx mcp-for-blender setup` · `uvx mcp-for-blender install-addon` · `claude mcp add blender uvx mcp-for-blender`
 - **MCP:** `uvx mcp-for-blender`
+- **MCP server started here (2026-12-02):** Server started with uvx (2.4.1) and listed its tools. `get_addon_status` answered that no Blender is reachable on localhost:9876, as expected without Blender.
 - **Network:** package download on install
 - **Notes:** Runs arbitrary Python inside Blender: keep the approval prompt on. Its optional AI asset generators call third-party cloud services. Upstream says to install uv with the official installer, not pip.
 
@@ -161,7 +167,7 @@ A free connector does not make its host application free: see the Host column.
 - **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
 - **Pinned commit:** `e21818b3bc3a`
 - **Package:** `@el4cteo/blender-skills` 1.4.0 (npm)
-- **Install:** `npx @el4cteo/blender-skills` · `or in Claude Code: /plugin marketplace add EL4CTEO/blender-skills`
+- **Install:** `npx @el4cteo/blender-skills` · `/plugin marketplace add EL4CTEO/blender-skills`
 - **MCP:** none ready-made
 - **Network:** package download on install
 - **Notes:** Skills, not a server. Works with or without a Blender MCP server.
@@ -169,11 +175,12 @@ A free connector does not make its host application free: see the Host column.
 ### SketchUp MCP 2
 
 - **Does:** Drive SketchUp: geometry, components, export, viewport screenshots
-- **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
+- **State:** untested — The MCP server (0.5.0) starts here and lists 20 tools. It needs SketchUp with the extension and its token; neither was available, so no modelling call has been verified.
 - **Pinned commit:** `0f2dfbf9f4f3`
 - **Package:** `sketchup-mcp2` 0.5.0 (pypi)
-- **Install:** Install the .rbz from the upstream releases page in SketchUp · `uvx sketchup-mcp2`
+- **Install:** Install the .rbz from the upstream releases page in SketchUp · `claude mcp add sketchup -- uvx sketchup-mcp2`
 - **MCP:** `uvx sketchup-mcp2`
+- **MCP server started here (2026-12-02):** Server started with uvx (0.5.0) and listed its tools. `get_version` answered that SKETCHUP_MCP_TOKEN is not set, as expected without SketchUp.
 - **Network:** package download on install
 - **Credentials slot:** `SKETCHUP_MCP_TOKEN`
 - **Notes:** Resolved from the brief's 'SketchUp MCP'. mhyrr/sketchup-mcp also exists but has no licence file. The connector is free; SketchUp is not.
@@ -191,11 +198,12 @@ A free connector does not make its host application free: see the Host column.
 ### FreeCAD MCP
 
 - **Does:** Parametric parts and assemblies in FreeCAD
-- **State:** untested — Package freecad-mcp 0.1.33 exists on PyPI (needs Python 3.12+) and the launch command is upstream's. Needs a running FreeCAD with the add-on; not run here.
+- **State:** untested — The MCP server (freecad-mcp 0.1.33, needs Python 3.12+) starts here and lists 18 tools, but every real action needs FreeCAD running with the add-on. No modelling call has been verified.
 - **Pinned commit:** `72ec8af8c2dd`
 - **Package:** `freecad-mcp` 0.1.33 (pypi)
-- **Install:** Install the add-on from the upstream repo in FreeCAD and start its RPC server · `uvx freecad-mcp`
+- **Install:** Install the add-on from the upstream repo in FreeCAD and start its RPC server · `claude mcp add freecad -- uvx freecad-mcp`
 - **MCP:** `uvx freecad-mcp`
+- **MCP server started here (2026-12-02):** Server started with uvx (0.1.33) and listed its tools. `get_rpc_status` returned an error, as expected without FreeCAD running.
 - **Network:** package download on install
 
 ### rvt-mcp (bimwright)
@@ -211,11 +219,12 @@ A free connector does not make its host application free: see the Host column.
 ### ifc-lite
 
 - **Does:** Open, query, validate (IDS), schedule and export IFC; BCF; MCP server
-- **State:** working — CLI 0.49.4 read the studio's IFC here: 0 geometry failures, both openings cut, space area 20 m2 in its schedule. Its MCP mode was not exercised.
+- **State:** working — CLI 0.49.4 read the studio's IFC here: 0 geometry failures, both openings cut, space area 20 m2 in its schedule. Its MCP server also ran here: 161 tools, model audit 100/100.
 - **Pinned commit:** `b784e0dd03ac`
 - **Package:** `@ifc-lite/cli` 0.49.4 (npm)
-- **Install:** `npm install -g @ifc-lite/cli` · `or run on demand: npx -y @ifc-lite/cli info model.ifc`
-- **MCP:** `npx -y @ifc-lite/cli@0.49.4 mcp 05_bim/model.ifc`
+- **Install:** `claude mcp add ifc-lite -- npx -y @ifc-lite/cli mcp` · `npm install -g @ifc-lite/cli`
+- **MCP:** `npx -y @ifc-lite/cli@0.49.4 mcp`
+- **MCP server started here (2026-12-02):** Server started with npx (CLI 0.49.4); `model_info` and `model_audit` read the studio's IFC: 288 entities, audit score 100/100.
 - **Network:** package download on install
 
 ### OpenConstructionDesign
@@ -232,11 +241,12 @@ A free connector does not make its host application free: see the Host column.
 ### mesh2cad
 
 - **Does:** Mesh (STL/OBJ/PLY) to editable CAD: STEP with real planes and cylinders, plus CadQuery/OpenSCAD/FreeCAD scripts
-- **State:** untested — Resolved from the brief's 'mesh2cad': package mesh2cad 0.34.0 on PyPI, repository confirmed. Not run here.
+- **State:** working — Resolved from the brief's 'mesh2cad' (emirmrkaljevic/mesh2cad, PyPI 0.34.0). Its MCP server ran here and converted a box mesh to a valid STEP solid with the right volume. Only tested on that simple part.
 - **Pinned commit:** `69234011b6bb`
 - **Package:** `mesh2cad` 0.34.0 (pypi)
-- **Install:** `pip install "mesh2cad[mcp]"`
-- **MCP:** `mesh2cad mcp`
+- **Install:** `claude mcp add mesh2cad -- uvx --from "mesh2cad[mcp]==0.34.0" mesh2cad mcp` · Upstream's own form: pip install "mesh2cad[mcp]", then the command is `mesh2cad mcp`
+- **MCP:** `uvx --from mesh2cad[mcp]==0.34.0 mesh2cad mcp`
+- **MCP server started here (2026-12-02):** Server started with uvx (0.34.0); `report` and `convert` turned a 60 x 40 x 20 mm box STL into a valid STEP solid, volume 48000 mm3, 0 % error.
 - **Network:** package download on install
 - **Notes:** Built for mechanical parts with planes, cylinders, cones and fillets. It is not a building scan-to-BIM tool: use it for fittings and components, not rooms.
 
@@ -265,11 +275,12 @@ A free connector does not make its host application free: see the Host column.
 ### RhinoMCP
 
 - **Does:** Drive Rhino 8 and Grasshopper
-- **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
+- **State:** untested — The MCP server (0.5.1) starts here and lists 73 tools. It needs Rhino 8.20+, so no modelling call has been verified.
 - **Pinned commit:** `3c192bd8c800`
 - **Package:** `rhinomcp` 0.5.1 (pypi)
 - **Install:** Install the plug-in in Rhino (see upstream) · `claude mcp add rhino -- uvx rhinomcp@latest`
 - **MCP:** `uvx rhinomcp@0.5.1`
+- **MCP server started here (2026-12-02):** Server started with uvx (0.5.1) and listed its tools. No tool was called: every one needs Rhino.
 - **Network:** package download on install
 - **Notes:** Not in the original list. Added because Rhino and Grasshopper are common in practice.
 
@@ -316,10 +327,11 @@ A free connector does not make its host application free: see the Host column.
 ### build123d MCP
 
 - **Does:** Code-CAD with build123d: STEP, STL, SVG, DXF with measurement and validation
-- **State:** untested — Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.
+- **State:** working — Its MCP server ran here: built and measured a solid. No host application needed.
 - **Pinned commit:** `a86c963e6191`
 - **Package:** `build123d-mcp` 0.3.91 (pypi)
-- **Install:** `uv tool run --python 3.12 build123d-mcp@latest`
+- **Install:** `claude mcp add build123d -- uv tool run --python 3.12 build123d-mcp@latest`
 - **MCP:** `uv tool run --python 3.12 build123d-mcp@0.3.91`
+- **MCP server started here (2026-12-02):** Server 0.3.91 started with uv; `execute` built a 5400 x 4400 x 2700 mm shell and `measure` returned that bounding box.
 - **Network:** package download on install
 - **Notes:** Not in the original list. No host application needed, so it is the lightest parametric CAD route.

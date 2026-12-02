@@ -33,7 +33,13 @@
       "evidence": "Exercised by this repository's test suite on Linux, Python 3.13.",
       "profile": "core",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 24,
+        "detail": "Started over stdio in the test suite; studio_status, model_get and a refused sign-off were called."
+      }
     },
     {
       "id": "ezdxf",
@@ -60,7 +66,8 @@
       "evidence": "Used for every DXF the studio writes; files are read back and audited in tests.",
       "profile": "core",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": null
     },
     {
       "id": "ifcopenshell",
@@ -87,7 +94,8 @@
       "evidence": "Used for every IFC the studio writes; schema validation and read-back comparison run in tests.",
       "profile": "core",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": null
     },
     {
       "id": "bpy",
@@ -116,7 +124,8 @@
       "evidence": "bpy 5.3.0 rendered the reference room on CPU here (2 cores, about 13 s for two stills and 4 frames). A desktop Blender is used instead when found.",
       "profile": "core",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": null
     },
     {
       "id": "openhouse-3d",
@@ -142,7 +151,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "visuals",
       "secrets": [],
-      "notes": "No MCP server: it is a Blender pipeline an agent drives through its AGENTS.md. Upstream asks you to record photo rights before use. Upstream tests with Blender 5.2.1."
+      "notes": "It is a Blender pipeline an agent drives through its AGENTS.md, not a server. Upstream asks you to record photo rights before use. Upstream tests with Blender 5.2.1.",
+      "mcp_check": null
     },
     {
       "id": "roomsmith",
@@ -169,7 +179,8 @@
       "secrets": [
         "OPENROUTER_API_KEY"
       ],
-      "notes": "The drawing CLI is local and uses no AI. Renders go to a cloud image backend: upstream describes a free quota route and a paid OpenRouter route with a spend ceiling. Paid/cloud dependency for renders."
+      "notes": "The drawing CLI is local and uses no AI. Renders go to a cloud image backend: upstream describes a free quota route and a paid OpenRouter route with a spend ceiling. Paid/cloud dependency for renders.",
+      "mcp_check": null
     },
     {
       "id": "archlang",
@@ -202,10 +213,16 @@
         ]
       },
       "state": "working",
-      "evidence": "CLI 1.69.0 compiled the reference room here to SVG and DXF and reported 20 m2, matching the studio model. The MCP server package was not exercised.",
+      "evidence": "CLI 1.69.0 compiled the reference room here to SVG and DXF and reported 20 m2, matching the studio model. Its MCP server (0.2.54) also ran here and answered `describe` and `compile`.",
       "profile": "plans",
       "secrets": [],
-      "notes": "Upstream also offers a hosted MCP endpoint; the studio uses the local one. ArchLang's Y axis points down; the studio adapter converts."
+      "notes": "Upstream also offers a hosted MCP endpoint; the studio uses the local one. ArchLang's Y axis points down; the studio adapter converts.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 12,
+        "detail": "Server 0.2.54 started with npx; `describe` and `compile` returned the reference room (20 m2, SVG)."
+      }
     },
     {
       "id": "spatiallm",
@@ -233,7 +250,8 @@
       "secrets": [
         "HF_TOKEN"
       ],
-      "notes": "Input is a point cloud (for example from a video via a SLAM tool), not a single photo. Output is inferred geometry and must be marked so."
+      "notes": "Input is a point cloud (for example from a video via a SLAM tool), not a single photo. Output is inferred geometry and must be marked so.",
+      "mcp_check": null
     },
     {
       "id": "pascal-editor",
@@ -255,8 +273,9 @@
         "version": "1.1.6"
       },
       "install": [
+        "claude mcp add --scope user pascal -- npx --yes --package=@pascal-app/cli pascal mcp connect",
         "npx @pascal-app/cli editor",
-        "claude mcp add --scope user pascal -- npx --yes --package=@pascal-app/cli pascal mcp connect"
+        "/plugin marketplace add pascalorg/editor"
       ],
       "mcp": {
         "command": "npx",
@@ -268,13 +287,19 @@
           "connect"
         ]
       },
-      "state": "untested",
-      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "state": "working",
+      "evidence": "Its local MCP server ran here with no editor window and no account: the studio pushed the reference room's walls into a Pascal scene and read them back at the right lengths. The browser editor (WebGPU) itself was not opened.",
       "profile": "model",
       "secrets": [
         "PASCAL_API_KEY"
       ],
-      "notes": "Local use needs no account or key. The API key is only for the hosted workspace."
+      "notes": "Local use needs no account or key; the API key slot is only for the hosted workspace. `npx @pascal-app/cli editor` opens the browser editor, which is optional: the MCP server works without it.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 89,
+        "detail": "Server started with npx (CLI 1.1.6) with no editor window; `add_wall` built the reference room's four walls and `get_walls` returned lengths 5.4, 4, 5.4, 4 m. GLB export is refused in headless mode by upstream."
+      }
     },
     {
       "id": "newera",
@@ -293,7 +318,8 @@
       "package": null,
       "install": [
         "Install the app from the upstream releases page",
-        "claude mcp add --transport http newera http://127.0.0.1:7878/mcp"
+        "claude mcp add --transport http newera http://127.0.0.1:7878/mcp",
+        "/plugin marketplace add leandrodaf/3d-new-era-ai"
       ],
       "mcp": {
         "type": "http",
@@ -303,7 +329,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "model",
       "secrets": [],
-      "notes": "The MCP endpoint is served by the running app on loopback. Imports Sweet Home 3D files."
+      "notes": "The MCP endpoint is served by the running app on loopback. Imports Sweet Home 3D files.",
+      "mcp_check": null
     },
     {
       "id": "blender-mcp",
@@ -326,7 +353,8 @@
       },
       "install": [
         "uvx mcp-for-blender setup",
-        "uvx mcp-for-blender install-addon"
+        "uvx mcp-for-blender install-addon",
+        "claude mcp add blender uvx mcp-for-blender"
       ],
       "mcp": {
         "command": "uvx",
@@ -335,10 +363,16 @@
         ]
       },
       "state": "untested",
-      "evidence": "Package mcp-for-blender 2.4.1 exists on PyPI and the launch command is upstream's. Needs a running Blender with the add-on, so it was not run in this headless workspace.",
+      "evidence": "The MCP server (mcp-for-blender 2.4.1) starts here and lists 12 tools, but every real action needs a running Blender with the add-on, which this headless workspace does not have. No modelling call has been verified.",
       "profile": "free",
       "secrets": [],
-      "notes": "Runs arbitrary Python inside Blender: keep the approval prompt on. Its optional AI asset generators call third-party cloud services. Upstream says to install uv with the official installer, not pip."
+      "notes": "Runs arbitrary Python inside Blender: keep the approval prompt on. Its optional AI asset generators call third-party cloud services. Upstream says to install uv with the official installer, not pip.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 12,
+        "detail": "Server started with uvx (2.4.1) and listed its tools. `get_addon_status` answered that no Blender is reachable on localhost:9876, as expected without Blender."
+      }
     },
     {
       "id": "blender-skills",
@@ -361,14 +395,15 @@
       },
       "install": [
         "npx @el4cteo/blender-skills",
-        "or in Claude Code: /plugin marketplace add EL4CTEO/blender-skills"
+        "/plugin marketplace add EL4CTEO/blender-skills"
       ],
       "mcp": null,
       "state": "untested",
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "visuals",
       "secrets": [],
-      "notes": "Skills, not a server. Works with or without a Blender MCP server."
+      "notes": "Skills, not a server. Works with or without a Blender MCP server.",
+      "mcp_check": null
     },
     {
       "id": "sketchup-mcp2",
@@ -391,21 +426,28 @@
       },
       "install": [
         "Install the .rbz from the upstream releases page in SketchUp",
-        "uvx sketchup-mcp2"
+        "claude mcp add sketchup -- uvx sketchup-mcp2"
       ],
       "mcp": {
         "command": "uvx",
         "args": [
           "sketchup-mcp2"
-        ]
+        ],
+        "inject_secrets": true
       },
       "state": "untested",
-      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "evidence": "The MCP server (0.5.0) starts here and lists 20 tools. It needs SketchUp with the extension and its token; neither was available, so no modelling call has been verified.",
       "profile": "proprietary",
       "secrets": [
         "SKETCHUP_MCP_TOKEN"
       ],
-      "notes": "Resolved from the brief's 'SketchUp MCP'. mhyrr/sketchup-mcp also exists but has no licence file. The connector is free; SketchUp is not."
+      "notes": "Resolved from the brief's 'SketchUp MCP'. mhyrr/sketchup-mcp also exists but has no licence file. The connector is free; SketchUp is not.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 20,
+        "detail": "Server started with uvx (0.5.0) and listed its tools. `get_version` answered that SKETCHUP_MCP_TOKEN is not set, as expected without SketchUp."
+      }
     },
     {
       "id": "autocad-mcp",
@@ -431,7 +473,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "proprietary",
       "secrets": [],
-      "notes": "Launch needs the clone path (uv --directory <path> run python -m autocad_mcp), so it is not in the generated config until you set it. Alternatives checked: puran-water/autocad-mcp (MIT) and bimwright/dwg-mcp (Apache-2.0). The studio's own DXF writer covers the free path."
+      "notes": "Launch needs the clone path (uv --directory <path> run python -m autocad_mcp), so it is not in the generated config until you set it. Alternatives checked: puran-water/autocad-mcp (MIT) and bimwright/dwg-mcp (Apache-2.0). The studio's own DXF writer covers the free path.",
+      "mcp_check": null
     },
     {
       "id": "freecad-mcp",
@@ -454,7 +497,7 @@
       },
       "install": [
         "Install the add-on from the upstream repo in FreeCAD and start its RPC server",
-        "uvx freecad-mcp"
+        "claude mcp add freecad -- uvx freecad-mcp"
       ],
       "mcp": {
         "command": "uvx",
@@ -463,10 +506,16 @@
         ]
       },
       "state": "untested",
-      "evidence": "Package freecad-mcp 0.1.33 exists on PyPI (needs Python 3.12+) and the launch command is upstream's. Needs a running FreeCAD with the add-on; not run here.",
+      "evidence": "The MCP server (freecad-mcp 0.1.33, needs Python 3.12+) starts here and lists 18 tools, but every real action needs FreeCAD running with the add-on. No modelling call has been verified.",
       "profile": "free",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 18,
+        "detail": "Server started with uvx (0.1.33) and listed its tools. `get_rpc_status` returned an error, as expected without FreeCAD running."
+      }
     },
     {
       "id": "rvt-mcp",
@@ -491,7 +540,8 @@
       "evidence": "Windows and a Revit licence are required, so it cannot be part of the free macOS/Linux path. Not run here.",
       "profile": "proprietary",
       "secrets": [],
-      "notes": "Resolved from the brief's 'BIMwright / rvt-mcp'. Alternative checked: mcp-servers-for-revit/mcp-servers-for-revit (MIT). The free route to Revit users is IFC export."
+      "notes": "Resolved from the brief's 'BIMwright / rvt-mcp'. Alternative checked: mcp-servers-for-revit/mcp-servers-for-revit (MIT). The free route to Revit users is IFC export.",
+      "mcp_check": null
     },
     {
       "id": "ifc-lite",
@@ -513,24 +563,28 @@
         "version": "0.49.4"
       },
       "install": [
-        "npm install -g @ifc-lite/cli",
-        "or run on demand: npx -y @ifc-lite/cli info model.ifc"
+        "claude mcp add ifc-lite -- npx -y @ifc-lite/cli mcp",
+        "npm install -g @ifc-lite/cli"
       ],
       "mcp": {
         "command": "npx",
         "args": [
           "-y",
           "@ifc-lite/cli@0.49.4",
-          "mcp",
-          "05_bim/model.ifc"
-        ],
-        "needs": "path to an IFC file"
+          "mcp"
+        ]
       },
       "state": "working",
-      "evidence": "CLI 0.49.4 read the studio's IFC here: 0 geometry failures, both openings cut, space area 20 m2 in its schedule. Its MCP mode was not exercised.",
+      "evidence": "CLI 0.49.4 read the studio's IFC here: 0 geometry failures, both openings cut, space area 20 m2 in its schedule. Its MCP server also ran here: 161 tools, model audit 100/100.",
       "profile": "bim",
       "secrets": [],
-      "notes": ""
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 161,
+        "detail": "Server started with npx (CLI 0.49.4); `model_info` and `model_audit` read the studio's IFC: 288 entities, audit score 100/100."
+      }
     },
     {
       "id": "ddc-editor",
@@ -564,7 +618,8 @@
       "secrets": [
         "DDC_AUTH"
       ],
-      "notes": "AGPL matters if you redistribute or host a modified version. The MCP endpoint is on loopback and needs the auth value the app shows."
+      "notes": "AGPL matters if you redistribute or host a modified version. The MCP endpoint is on loopback and needs the auth value the app shows.",
+      "mcp_check": null
     },
     {
       "id": "mesh2cad",
@@ -586,20 +641,29 @@
         "version": "0.34.0"
       },
       "install": [
-        "pip install \"mesh2cad[mcp]\""
+        "claude mcp add mesh2cad -- uvx --from \"mesh2cad[mcp]==0.34.0\" mesh2cad mcp",
+        "Upstream's own form: pip install \"mesh2cad[mcp]\", then the command is `mesh2cad mcp`"
       ],
       "mcp": {
-        "command": "mesh2cad",
+        "command": "uvx",
         "args": [
+          "--from",
+          "mesh2cad[mcp]==0.34.0",
+          "mesh2cad",
           "mcp"
-        ],
-        "needs": "pip install \"mesh2cad[mcp]\" first"
+        ]
       },
-      "state": "untested",
-      "evidence": "Resolved from the brief's 'mesh2cad': package mesh2cad 0.34.0 on PyPI, repository confirmed. Not run here.",
+      "state": "working",
+      "evidence": "Resolved from the brief's 'mesh2cad' (emirmrkaljevic/mesh2cad, PyPI 0.34.0). Its MCP server ran here and converted a box mesh to a valid STEP solid with the right volume. Only tested on that simple part.",
       "profile": "survey",
       "secrets": [],
-      "notes": "Built for mechanical parts with planes, cylinders, cones and fillets. It is not a building scan-to-BIM tool: use it for fittings and components, not rooms."
+      "notes": "Built for mechanical parts with planes, cylinders, cones and fillets. It is not a building scan-to-BIM tool: use it for fittings and components, not rooms.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 8,
+        "detail": "Server started with uvx (0.34.0); `report` and `convert` turned a 60 x 40 x 20 mm box STL into a valid STEP solid, volume 48000 mm3, 0 % error."
+      }
     },
     {
       "id": "blendergis",
@@ -626,7 +690,8 @@
       "secrets": [
         "OPENTOPOGRAPHY_API_KEY"
       ],
-      "notes": "No MCP of its own: an agent drives it through the Blender MCP. Elevation downloads need a free OpenTopography key and send the site location to that service."
+      "notes": "No MCP of its own: an agent drives it through the Blender MCP. Elevation downloads need a free OpenTopography key and send the site location to that service.",
+      "mcp_check": null
     },
     {
       "id": "ladybug",
@@ -655,7 +720,8 @@
       "evidence": "Package ladybug-core 0.45.5 exists on PyPI. Not run here. The studio's built-in climate baseline (EPW parser and sun angles) is separate and is tested.",
       "profile": "analysis",
       "secrets": [],
-      "notes": "A Python library, not an MCP server. Daylight and energy simulation also need Radiance / EnergyPlus through Honeybee."
+      "notes": "A Python library, not an MCP server. Daylight and energy simulation also need Radiance / EnergyPlus through Honeybee.",
+      "mcp_check": null
     },
     {
       "id": "rhinomcp",
@@ -687,10 +753,16 @@
         ]
       },
       "state": "untested",
-      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "evidence": "The MCP server (0.5.1) starts here and lists 73 tools. It needs Rhino 8.20+, so no modelling call has been verified.",
       "profile": "proprietary",
       "secrets": [],
-      "notes": "Not in the original list. Added because Rhino and Grasshopper are common in practice."
+      "notes": "Not in the original list. Added because Rhino and Grasshopper are common in practice.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 73,
+        "detail": "Server started with uvx (0.5.1) and listed its tools. No tool was called: every one needs Rhino."
+      }
     },
     {
       "id": "bonsai-mcp",
@@ -716,7 +788,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "bim",
       "secrets": [],
-      "notes": "Not in the original list. Added as the free native-IFC authoring route. Launch needs the clone path."
+      "notes": "Not in the original list. Added as the free native-IFC authoring route. Launch needs the clone path.",
+      "mcp_check": null
     },
     {
       "id": "qgis-mcp",
@@ -741,7 +814,8 @@
       "evidence": "Repository confirmed; last upstream commit 2025-09-30; upstream says it was tested only on QGIS 3.22. No licence file, so reuse rights are unclear.",
       "profile": "site",
       "secrets": [],
-      "notes": "Not in the original list. Treat as use-at-your-own-risk until upstream adds a licence."
+      "notes": "Not in the original list. Treat as use-at-your-own-risk until upstream adds a licence.",
+      "mcp_check": null
     },
     {
       "id": "energyplus-mcp",
@@ -766,7 +840,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "analysis",
       "secrets": [],
-      "notes": "Not in the original list. Added for energy simulation. Launch needs the clone path."
+      "notes": "Not in the original list. Added for energy simulation. Launch needs the clone path.",
+      "mcp_check": null
     },
     {
       "id": "openscad-mcp",
@@ -792,7 +867,8 @@
       "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
       "profile": "model",
       "secrets": [],
-      "notes": "Not in the original list. Useful for 3D-printed maquettes and components. Launch needs the clone path."
+      "notes": "Not in the original list. Useful for 3D-printed maquettes and components. Launch needs the clone path.",
+      "mcp_check": null
     },
     {
       "id": "build123d-mcp",
@@ -814,7 +890,7 @@
         "version": "0.3.91"
       },
       "install": [
-        "uv tool run --python 3.12 build123d-mcp@latest"
+        "claude mcp add build123d -- uv tool run --python 3.12 build123d-mcp@latest"
       ],
       "mcp": {
         "command": "uv",
@@ -826,11 +902,17 @@
           "build123d-mcp@0.3.91"
         ]
       },
-      "state": "untested",
-      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "state": "working",
+      "evidence": "Its MCP server ran here: built and measured a solid. No host application needed.",
       "profile": "model",
       "secrets": [],
-      "notes": "Not in the original list. No host application needed, so it is the lightest parametric CAD route."
+      "notes": "Not in the original list. No host application needed, so it is the lightest parametric CAD route.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 48,
+        "detail": "Server 0.3.91 started with uv; `execute` built a 5400 x 4400 x 2700 mm shell and `measure` returned that bounding box."
+      }
     }
   ]
 }

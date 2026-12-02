@@ -213,12 +213,31 @@ def build_server():
                           wall_thickness_mm: float = 200, name: str = "Room",
                           provenance_status: str = "inferred", source: str = "", confidence: float = 0.5,
                           project: str | None = None) -> dict[str, Any]:
-        """Create a single rectangular room as the model. Use `measured` only for real measurements."""
+        """Create a single rectangular room as the model. Use `measured` only for real measurements and
+        `designed` for a proposal."""
         p = _project(project)
         model = rect_room_model(width_mm, depth_mm, height_mm, wall_thickness_mm, name=name, space_name=name,
                                 status=provenance_status, source=source, confidence=confidence)
         save_model(p, model)
         index.register(p, MODEL_FILE, actor="concept-designer", title="Canonical building model")
+        return {"ok": True, "facts": model_facts(model)}
+
+    @tool
+    def model_import_archlang(arch_source: str, agent: str, wall_height_mm: float = 2700,
+                              project: str | None = None) -> dict[str, Any]:
+        """Make an ArchLang plan (.arch source text) the building model. Write and check the plan with
+        the ArchLang tools first. Covers rectangular rooms with `walls from rooms`; geometry is marked
+        `designed`. Needs Node.js on this machine."""
+        from . import external
+        p = _project(project)
+        plan_file = p / "03_model" / "plan.arch"
+        plan_file.parent.mkdir(parents=True, exist_ok=True)
+        plan_file.write_text(arch_source, encoding="utf-8")
+        entry = index.register(p, "03_model/plan.arch", actor=agent, title="Plan as code (ArchLang)")
+        model = external.model_from_archlang(external.archlang_plan_json(plan_file), height=wall_height_mm,
+                                             source=entry["id"])
+        save_model(p, model)
+        index.register(p, MODEL_FILE, actor=agent, title="Canonical building model", derived_from=[entry["id"]])
         return {"ok": True, "facts": model_facts(model)}
 
     @tool
