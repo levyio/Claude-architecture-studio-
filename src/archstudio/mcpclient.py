@@ -57,6 +57,11 @@ async def _run(command: str, args: list[str], calls: list[tuple[str, dict]], env
                         "tools": [t.name for t in tools], "results": results}
 
 
+def _clean_env() -> dict[str, str]:
+    from . import secrets
+    return secrets.child_env([])
+
+
 def session(command: str, args: list[str], calls: list[tuple[str, dict]] | None = None, *,
             env: dict[str, str] | None = None, timeout: float = 300, call_timeout: float = 120) -> dict[str, Any]:
     """Start a server, list its tools, make the calls in order, shut it down."""
@@ -64,7 +69,7 @@ def session(command: str, args: list[str], calls: list[tuple[str, dict]] | None 
         raise StudioError(f"`{command}` is not installed or not on PATH.")
     try:
         return asyncio.run(asyncio.wait_for(
-            _run(command, args, calls or [], env or dict(os.environ), call_timeout), timeout))
+            _run(command, args, calls or [], env or _clean_env(), call_timeout), timeout))
     except asyncio.TimeoutError as exc:
         raise StudioError(f"The MCP server `{command} {' '.join(args)}` did not answer within {timeout:.0f} s.") from exc
     except StudioError:

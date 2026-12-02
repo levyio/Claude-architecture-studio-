@@ -734,3 +734,65 @@ def test_external_pascal_receives_the_model(tmp_path):
     assert report["ok"], report
     assert report["walls_in_pascal"] == 8 and report["openings_in_pascal"] == 5
     assert (tmp_path / "scene.json").stat().st_size > 1000
+
+
+def test_options_before_the_subcommand_are_kept():
+    from archstudio.cli import build_parser
+    parser = build_parser()
+    before = parser.parse_args(["--project", "/tmp/intended", "--json", "--yes", "dept", "run"])
+    assert (before.project, before.json, before.yes) == ("/tmp/intended", True, True)
+    after = parser.parse_args(["dept", "run", "--project", "/tmp/intended", "--json", "-y"])
+    assert (after.project, after.json, after.yes) == ("/tmp/intended", True, True)
+    neither = parser.parse_args(["dept", "run"])
+    assert (neither.project, neither.json, neither.yes) == (None, False, False)
+    assert parser.parse_args(["--yes", "setup"]).yes is True               # what install.sh --yes runs
+
+
+def test_no_subprocess_inherits_the_studios_secrets(monkeypatch, tmp_path):
+    import subprocess as sp
+    from archstudio import external, render
+    monkeypatch.setenv("STUDIO_OPERATOR_PIN", "11112222")
+    monkeypatch.setenv("STUDIO_AUDIT_KEY", "audit-key-in-env")
+    seen = []
+
+    def fake_run(cmd, **kwargs):
+        seen.append(kwargs.get("env"))
+        return sp.CompletedProcess(cmd, 1, stdout="", stderr="stopped by the test")
+
+    monkeypatch.setattr(sp, "run", fake_run)
+    monkeypatch.setattr(external.shutil, "which", lambda name: "/usr/bin/npx")
+    external._npx("some-package", ["--help"], tmp_path)
+    monkeypatch.setattr(render, "find_blender", lambda: {"mode": "app", "path": "/usr/bin/blender"})
+    with pytest.raises(StudioError):
+        render.render(tmp_path / "m.json", tmp_path / "out")
+    assert len(seen) == 2
+    for env in seen:
+        assert env is not None and not any(name in env for name in secrets.GENERATORS)
+        assert "PATH" in env
+
+
+def test_slabs_and_internal_glazing_are_checked(briefed):
+    from archstudio import deliverables
+    bad = rect_room_model()
+    bad["slabs"][0]["level"] = "DOES-NOT-EXIST"
+    assert any("unknown level" in p for p in validate_model(bad))
+    model = rect_room_model()
+    model["walls"][2]["external"] = False                                 # the windowed wall becomes a partition
+    save_model(briefed, model)
+    deliverables.run_solar(briefed, department.task_by_id("S2-04"))
+    text = (briefed / "07_analysis/solar-study.md").read_text()
+    assert "Total glazing 0.00 m²" in text
+
+
+def test_issue_package_is_rebuilt_clean(briefed):
+    from archstudio import deliverables
+    task = department.task_by_id("S4-07")
+    (briefed / "04_drawings/old-sketch.md").write_text("superseded")
+    index.register(briefed, "04_drawings/old-sketch.md", actor="technical-designer", task="S4-01")
+    deliverables.run_issue(briefed, task)
+    assert (briefed / "10_issue/package/04_drawings/old-sketch.md").is_file()
+    (briefed / "04_drawings/old-sketch.md").unlink()
+    index.scan(briefed)
+    deliverables.run_issue(briefed, task)
+    assert not (briefed / "10_issue/package/04_drawings/old-sketch.md").exists()
+    assert "old-sketch" not in (briefed / "10_issue/transmittal.md").read_text()

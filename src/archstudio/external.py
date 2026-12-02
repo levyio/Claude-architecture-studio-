@@ -30,8 +30,10 @@ def _npx(package: str, args: list[str], cwd: Path, timeout: int = 180) -> subpro
     npx = shutil.which("npx")
     if not npx:
         raise FileNotFoundError("npx (Node.js) is not installed")
+    from . import secrets
+    # A third-party package: it gets the ordinary environment, never the studio's own secrets.
     return subprocess.run([npx, "-y", package, *args], cwd=str(cwd), capture_output=True,
-                          text=True, timeout=timeout)
+                          text=True, timeout=timeout, env=secrets.child_env([]))
 
 
 def _pinned(tool_id: str) -> str:

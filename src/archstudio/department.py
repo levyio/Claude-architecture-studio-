@@ -280,7 +280,8 @@ def approve(project: Path, task_id: str, pin: str, *, approved: bool = True, com
         record["stage"] = str(min(int(t["stage"]) + 1, 4))
         save_project(project, record)
         if t["id"] == "S4-G":   # the issue sign-off publishes the package
-            for e in index.query(project):
+            index.scan(project, actor=actor)
+            for e in index.query(project):                    # query() leaves out files that are gone
                 if e["path"].startswith("10_issue/"):
                     index.update(project, e["id"], actor=actor, state="PUBLISHED")
     else:

@@ -599,13 +599,21 @@ def cmd_mcp(args) -> int:
 # ── parser ───────────────────────────────────────────────────────────────────
 
 def build_parser() -> argparse.ArgumentParser:
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--project", help="project folder (default: current folder, then the last one used)")
-    common.add_argument("--json", action="store_true", help="machine-readable output")
-    common.add_argument("-y", "--yes", action="store_true", help="never prompt; take defaults")
+    def shared(default_free: bool) -> argparse.ArgumentParser:
+        # The same three options work before or after the subcommand. On the subcommand they
+        # carry no default, so an option given before it is not overwritten by an absent one after.
+        extra = {"default": argparse.SUPPRESS} if default_free else {}
+        group = argparse.ArgumentParser(add_help=False)
+        group.add_argument("--project", help="project folder (default: current folder, then the last one used)",
+                           **({} if not default_free else extra))
+        group.add_argument("--json", action="store_true", help="machine-readable output", **extra)
+        group.add_argument("-y", "--yes", action="store_true", help="never prompt; take defaults", **extra)
+        return group
 
+    common = shared(default_free=True)
     parser = argparse.ArgumentParser(prog="studio", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter, parents=[common])
+                                     formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     parents=[shared(default_free=False)])
     parser.add_argument("--version", action="version", version=f"studio {__version__}")
     sub = parser.add_subparsers(dest="command")
 

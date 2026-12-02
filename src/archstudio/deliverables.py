@@ -327,9 +327,9 @@ def run_solar(project: Path, task: dict) -> dict:
         slot = by_side.setdefault(side, {"wall": 0.0, "glazing": 0.0})
         slot["wall"] += wall_length(w) * w["height"] / 1e6
     for op in model["openings"]:
-        if op["type"] != "window":
-            continue
         w = walls[op["wall"]]
+        if op["type"] != "window" or not w.get("external"):
+            continue                       # glazing in an internal partition sees no sun
         side = drawings.compass(drawings.wall_bearing(model, w, tn))
         by_side.setdefault(side, {"wall": 0.0, "glazing": 0.0})["glazing"] += op["width"] * op["height"] / 1e6
     floor = model_facts(model)["totals"]["net_internal_area_m2"]
@@ -600,6 +600,10 @@ def run_final_qa(project: Path, task: dict) -> dict:
 
 def run_issue(project: Path, task: dict) -> dict:
     issue_dir = project / "10_issue/package"
+    # Always rebuilt from scratch: a file that was removed or renamed since the last
+    # package must not stay behind and be issued without appearing on the transmittal.
+    if issue_dir.exists():
+        shutil.rmtree(issue_dir)
     issue_dir.mkdir(parents=True, exist_ok=True)
     rows, outputs = [], []
     for e in index.query(project):

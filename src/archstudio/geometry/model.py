@@ -238,6 +238,11 @@ def _geometry_problems(model: dict) -> list[str]:
             problems.append(f"{op['id']}: head is above the top of wall {wall['id']}")
         if op.get("type") not in ("door", "window"):
             problems.append(f"{op['id']}: type must be door or window")
+    for slab in model.get("slabs", []):
+        if slab.get("level") not in levels:
+            problems.append(f"{slab.get('id')}: unknown level {slab.get('level')!r}")
+        elif len(slab.get("polygon", [])) >= 3 and polygon_area(slab["polygon"]) <= 0:
+            problems.append(f"{slab['id']}: zero area")
     by_wall: dict[str, list[dict]] = {}
     for op in model.get("openings", []):
         if op.get("wall") in walls and op.get("width", 0) > 0 and op.get("height", 0) > 0:

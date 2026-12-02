@@ -60,7 +60,8 @@ def render(model_path: Path, outdir: Path, *, samples: int = 24, width: int = 96
                str(model_path), str(outdir), *options]
     else:
         cmd = [blender["path"], str(SCRIPT), str(model_path), str(outdir), *options]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    from . import secrets
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=secrets.child_env([]))
     marker = [l for l in proc.stdout.splitlines() if l.startswith("STUDIO_RENDER_RESULT ")]
     if proc.returncode != 0 or not marker:
         tail = (proc.stderr or proc.stdout)[-600:]
