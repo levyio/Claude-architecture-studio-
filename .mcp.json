@@ -1,5 +1,15 @@
 {
   "mcpServers": {
+    "studio": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "studio",
+        "mcp"
+      ]
+    },
     "blender": {
       "type": "stdio",
       "command": "uvx",

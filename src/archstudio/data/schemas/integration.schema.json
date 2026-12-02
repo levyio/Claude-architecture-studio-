@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/integration.schema.json",
+  "title": "Integration registry entry",
+  "description": "One external tool: what it is, its licence, its host, and how far it was verified.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "capability",
+    "license",
+    "host_cost",
+    "platforms",
+    "gpu",
+    "network",
+    "install",
+    "state",
+    "evidence",
+    "profile"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "candidate": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 17
+    },
+    "name": {
+      "type": "string"
+    },
+    "repo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pinned_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "capability": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    },
+    "host": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host_cost": {
+      "type": "string"
+    },
+    "platforms": {
+      "type": "string"
+    },
+    "gpu": {
+      "type": "string"
+    },
+    "network": {
+      "type": "string"
+    },
+    "package": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "registry",
+        "name",
+        "version"
+      ]
+    },
+    "install": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mcp": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Present only when upstream documents the launch command."
+    },
+    "state": {
+      "enum": [
+        "working",
+        "untested",
+        "blocked"
+      ]
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 10
+    },
+    "profile": {
+      "type": "string"
+    },
+    "secrets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

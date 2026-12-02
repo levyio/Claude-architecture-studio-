@@ -1,0 +1,403 @@
+"""Smoke tests: each one runs the real code path and checks a real output."""
+import asyncio
+import json
+import os
+import shutil
+import stat
+import sys
+from pathlib import Path
+
+import pytest
+
+from archstudio import audit, climate, contracts, department, index, intake, registry, secrets
+from archstudio.common import StudioError
+from archstudio.geometry import drawings, ifc
+from archstudio.geometry.model import (MODEL_FILE, load_model, model_facts, rect_room_model,
+                                       save_model, validate_model)
+from archstudio.paths import credentials_path
+from archstudio.render import find_blender
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+# ── Credentials ──────────────────────────────────────────────────────────────
+
+def test_credentials_file_is_private_and_complete():
+    path = credentials_path()
+    values = secrets.load()
+    for name in secrets.GENERATORS:
+        assert values[name], name
+    assert len(values["STUDIO_AUDIT_KEY"]) >= 40
+    assert values["STUDIO_OPERATOR_PIN"].isdigit() and len(values["STUDIO_OPERATOR_PIN"]) == 8
+    if sys.platform != "win32":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
+    assert REPO not in path.resolve().parents, "credentials must live outside the repo"
+
+
+def test_setup_never_overwrites_existing_credentials():
+    before = secrets.load()
+    _, created = secrets.ensure_generated()
+    assert created == [] and secrets.load() == before
+
+
+def test_credentials_can_be_changed_rotated_and_backed_up(tmp_path):
+    old = secrets.load()["STUDIO_OPERATOR_PIN"]
+    secrets.set_value("STUDIO_OPERATOR_PIN", "13572468")
+    assert secrets.verify_pin("13572468") and not secrets.verify_pin(old)
+    key = secrets.load()["STUDIO_AUDIT_KEY"]
+    secrets.rotate("STUDIO_AUDIT_KEY")
+    assert secrets.load()["STUDIO_AUDIT_KEY"] != key
+    secrets.set_value("OPENTOPOGRAPHY_API_KEY", "user-pasted-key")
+    with pytest.raises(StudioError):
+        secrets.rotate("OPENTOPOGRAPHY_API_KEY")      # third-party keys are never generated
+    backup = secrets.export_encrypted(tmp_path / "backup.enc", "correct horse")
+    assert b"user-pasted-key" not in backup.read_bytes()
+    secrets.set_value("OPENTOPOGRAPHY_API_KEY", "changed")
+    with pytest.raises(StudioError):
+        secrets.import_encrypted(backup, "wrong passphrase")
+    secrets.import_encrypted(backup, "correct horse")
+    assert secrets.load()["OPENTOPOGRAPHY_API_KEY"] == "user-pasted-key"
+
+
+def test_masking_never_shows_a_whole_secret():
+    value = secrets.load()["STUDIO_AUDIT_KEY"]
+    assert value not in secrets.mask(value)
+
+
+# ── Reference room: known dimensions in, the same dimensions out ─────────────
+
+def test_reference_room_quantities_are_exact():
+    model = rect_room_model(5000, 4000, 2700, 200)
+    assert validate_model(model) == []
+    assert contracts.problems("building-model", model) == []
+    t = model_facts(model)["totals"]
+    assert t["net_internal_area_m2"] == 20.0
+    assert (t["external_width_mm"], t["external_depth_mm"]) == (5400.0, 4400.0)
+    assert t["slab_area_m2"] == 23.76
+    # Wall plan area equals external footprint minus internal area: no overlaps at corners.
+    wall_plan_area = sum(w["length_m"] * w["thickness_mm"] / 1000 for w in model_facts(model)["walls"])
+    assert wall_plan_area == pytest.approx(5.4 * 4.4 - 20.0)
+
+
+def test_invalid_models_are_rejected(project):
+    model = rect_room_model()
+    model["openings"][0]["width"] = 9000            # wider than its wall
+    model["walls"][0]["provenance"]["status"] = "guessed"
+    problems = validate_model(model)
+    assert any("does not fit" in p for p in problems) and any("provenance" in p for p in problems)
+    with pytest.raises(StudioError):
+        save_model(project, model)
+
+
+def test_plan_svg_and_dxf_carry_the_right_dimensions(tmp_path):
+    model = rect_room_model()
+    svg = drawings.plan_svg(model, tmp_path / "plan.svg", project_name="Ref")
+    text = (tmp_path / "plan.svg").read_text()
+    assert svg["scale"] == "1:50" and 'width="420mm"' in text
+    for dim in (">5400<", ">4400<", ">5000<", ">4000<"):
+        assert dim in text
+    assert "INFERRED" not in text
+    dxf = drawings.plan_dxf(model, tmp_path / "plan.dxf")
+    assert dxf["audit_errors"] == 0 and dxf["units"] == "mm"
+    assert dxf["wall_extent_mm"] == [5400.0, 4400.0]
+    assert dxf["dimension_values"] == [4000.0, 4400.0, 5000.0, 5400.0]
+    assert (dxf["walls"], dxf["doors"], dxf["windows"]) == (4, 1, 1)
+    assert dxf["stable_ids"] == ["D-001", "SP-001", "W-001", "W-002", "W-003", "W-004", "WN-001"]
+    el = drawings.elevations_svg(model, tmp_path / "el.svg", project_name="Ref")
+    assert el["views"] == {"South": 1, "East": 1, "North": 1, "West": 1}
+
+
+def test_inferred_geometry_is_flagged_on_the_drawing(tmp_path):
+    model = rect_room_model(status="inferred", source="photo", confidence=0.4)
+    drawings.plan_svg(model, tmp_path / "plan.svg")
+    assert "CONTAINS INFERRED GEOMETRY" in (tmp_path / "plan.svg").read_text()
+    assert model_facts(model)["dimensionally_reliable"] is False
+
+
+def test_ifc_validates_and_matches_the_model(tmp_path):
+    model = rect_room_model()
+    report = ifc.export_ifc(model, tmp_path / "model.ifc", project_name="Ref")
+    assert report["ok"] and report["schema"] == "IFC4" and report["validation_issues"] == []
+    assert report["counts"]["IfcWall"] == 4 and report["counts"]["IfcOpeningElement"] == 2
+    assert report["space_areas_m2"] == {"SP-001": 20.0}
+    assert report["elements_with_provenance"] == 8
+    assert report["length_unit"] == "MILLIMETRE"
+
+
+def test_orientation_follows_true_north():
+    model = rect_room_model()
+    north_wall = next(w for w in model["walls"] if w["id"] == "W-003")
+    assert drawings.compass(drawings.wall_bearing(model, north_wall, 0)) == "N"
+    assert drawings.compass(drawings.wall_bearing(model, north_wall, 90)) == "W"
+
+
+# ── Project index ────────────────────────────────────────────────────────────
+
+def test_index_tracks_files_revisions_and_originals(project, tmp_path):
+    photo = tmp_path / "IMG_0001.jpg"
+    photo.write_bytes(b"\xff\xd8 original pixels")
+    entry = index.import_file(project, photo)
+    assert entry["role"] == "original" and entry["kind"] == "image" and entry["id"].startswith("F-")
+    assert photo.read_bytes() == b"\xff\xd8 original pixels"          # source untouched
+    note = project / "09_reports" / "note.md"
+    note.write_text("v1")
+    index.scan(project)
+    first = index.find(project, "09_reports/note.md")
+    note.write_text("v2")
+    index.scan(project)
+    second = index.find(project, "09_reports/note.md")
+    assert (first["revision"], second["revision"]) == ("P01", "P02") and first["id"] == second["id"]
+    assert index.verify(project)["ok"]
+    (project / entry["path"]).write_bytes(b"tampered")
+    report = index.verify(project)
+    assert any(p["problem"] == "ORIGINAL MODIFIED" for p in report["problems"])
+    assert contracts.check_project(project)["_studio/index.json"] == []
+
+
+def test_index_knows_which_program_owns_a_file():
+    assert index.classify("03_model/house.blend")["program"] == "Blender"
+    assert index.classify("03_model/part.FCStd")["program"] == "FreeCAD"
+    assert index.classify("05_bim/model.ifc") == {"kind": "bim", "program": "IFC", "discipline": "bim", "role": "working"}
+    assert index.classify("01_survey/originals/scan.e57")["role"] == "original"
+
+
+def test_audit_log_detects_tampering(project):
+    assert audit.verify(project)["ok"]
+    log = project / audit.LOG
+    lines = log.read_text().splitlines()
+    lines[0] = lines[0].replace("project.created", "project.erased")
+    log.write_text("\n".join(lines) + "\n")
+    assert not audit.verify(project)["ok"]
+
+
+# ── Intake and RFIs ──────────────────────────────────────────────────────────
+
+def test_missing_required_answers_become_rfis_and_block_the_brief(project):
+    department.run(project)
+    state = department.load_state(project)["tasks"]
+    assert state["S0-01"]["status"] == "done" and state["S0-02"]["status"] == "awaiting_info"
+    rfis = intake.open_rfis(project)
+    assert {r["question_id"] for r in rfis} >= {"project.type", "brief.spaces"}
+    assert all("S0-02" in r["blocks"] for r in rfis if r["question_id"] == "project.type")
+    intake.set_answer(project, "project.type", "extension")
+    assert "project.type" not in {r["question_id"] for r in intake.open_rfis(project)}
+    with pytest.raises(StudioError):
+        intake.set_answer(project, "project.type", "castle")
+
+
+def test_pointing_at_files_copies_and_indexes_them(project, tmp_path):
+    folder = tmp_path / "phone"
+    folder.mkdir()
+    (folder / "a.jpg").write_bytes(b"a")
+    (folder / "b.jpg").write_bytes(b"b")
+    ids = intake.set_answer(project, "files.photos", str(folder))
+    assert len(ids) == 2
+    assert len(index.query(project, kind="image")) == 2
+    intake.set_answer(project, "survey.reference_dimension", "north wall 4.82 m, tape")
+    from archstudio.project import load_project
+    assert load_project(project)["scale_calibration"]["method"] == "tape-measurement"
+
+
+# ── Department ───────────────────────────────────────────────────────────────
+
+def test_department_definition_is_consistent():
+    spec = department.spec()
+    ids = {t["id"] for t in spec["tasks"]}
+    roles = {r["id"] for r in spec["roles"]}
+    known_tools = {e["id"] for e in registry.integrations()}
+    assert len(spec["roles"]) == 14
+    for t in spec["tasks"]:
+        assert set(t["depends_on"]) <= ids and t["role"] in roles
+        assert set(t["tools"]) <= known_tools, t["id"]
+        if t["runner"].startswith("auto:"):
+            from archstudio import deliverables
+            assert hasattr(deliverables, "run_" + t["runner"].split(":")[1]), t["runner"]
+    for r in spec["roles"]:
+        assert set(r["tools"]) <= known_tools, r["id"]
+    waves = department.waves()
+    assert all(waves[d] < waves[t["id"]] for t in spec["tasks"] for d in t["depends_on"])
+    stage1 = [t["id"] for t in spec["tasks"] if t["stage"] == "1"]
+    assert len({waves[i] for i in stage1}) == 1 and len(stage1) == 5      # five tasks in parallel
+
+
+@pytest.mark.skipif(find_blender()["mode"] == "none", reason="no Blender or bpy available")
+def test_concept_stage_runs_end_to_end(briefed):
+    events = []
+    department.run(briefed, on_event=lambda kind, data: events.append((kind, data)))
+    state = department.load_state(briefed)["tasks"]
+    for task in ("S0-01", "S0-02", "S1-01", "S1-03", "S1-04", "S2-01", "S2-02", "S2-03", "S2-04",
+                 "S2-05", "S2-06", "S2-07", "S2-08"):
+        assert state[task]["status"] == "done", (task, state[task])
+    assert state["S1-02"]["status"] == "skipped"
+    assert state["S3-01"]["status"] == "out_of_scope"
+    parallel = [d["tasks"] for k, d in events if k == "wave" and len(d["tasks"]) > 1]
+    assert ["S2-02", "S2-03", "S2-04", "S2-05", "S2-06"] in parallel
+    for rel in ("00_brief/project-brief.md", "04_drawings/A-100_ground-floor-plan.dxf", "05_bim/model.ifc",
+                "06_visuals/render_exterior.png", "06_visuals/scene.blend", "07_analysis/area-schedule.csv",
+                "09_reports/stage-2-concept-report.md", "09_reports/stage-2-review.md"):
+        assert (briefed / rel).stat().st_size > 0, rel
+        assert index.find(briefed, rel)["task"], rel
+    assert "9/9 checks pass" in state["S2-08"]["summary"]
+    assert index.verify(briefed)["ok"] and audit.verify(briefed)["ok"]
+    assert all(not errs for errs in contracts.check_project(briefed).values())
+
+    # The regulatory register is agent work: the gate stays shut until it exists.
+    assert state["S1-05"]["status"] == "ready" and state["S2-G"]["status"] == "waiting"
+    handoff = department.claim(briefed, "S1-05", "compliance-reviewer")
+    assert contracts.problems("handoff", handoff) == []
+    assert handoff["required_outputs"] == ["09_reports/regulatory-register.md"]
+    with pytest.raises(StudioError):
+        department.complete(briefed, "S1-05", actor="compliance-reviewer", summary="done")   # no file yet
+    (briefed / "09_reports/regulatory-register.md").write_text("# Regulatory register\n")
+    department.complete(briefed, "S1-05", actor="compliance-reviewer", summary="Register drafted.")
+
+    # Sign-off: agents cannot close it, a wrong PIN is refused, the right PIN advances the stage.
+    assert department.board(briefed)["awaiting_approval"] == ["S2-G"]
+    with pytest.raises(StudioError):
+        department.complete(briefed, "S2-G", actor="project-lead", summary="approved by agent")
+    with pytest.raises(StudioError):
+        department.approve(briefed, "S2-G", "00000000")
+    department.approve(briefed, "S2-G", secrets.load()["STUDIO_OPERATOR_PIN"], comment="Go ahead")
+    from archstudio.project import load_project
+    assert load_project(briefed)["stage"] == "3"
+    assert department.board(briefed)["progress"]["percent"] == 100
+
+
+def test_returning_a_stage_reopens_its_reports(briefed):
+    for task in department.tasks():
+        if task["stage"] in ("0", "1", "2") and task["runner"] != "gate":
+            department.set_status(briefed, task["id"], "done", by="test")
+    department.refresh(briefed)
+    department.approve(briefed, "S2-G", secrets.load()["STUDIO_OPERATOR_PIN"], approved=False,
+                       comment="Window too small")
+    state = department.load_state(briefed)["tasks"]
+    assert state["S2-G"]["status"] == "waiting" and state["S2-07"]["status"] == "ready"
+    assert "Window too small" in state["S2-07"]["note"]
+
+
+def test_technical_scope_produces_schedules_quantities_and_an_issue_package(briefed):
+    intake.set_answer(briefed, "outputs.stage", "technical")
+    from archstudio import deliverables
+    for task_id in ("S2-02", "S2-03", "S3-02", "S4-02", "S4-04", "S4-06", "S4-07"):
+        task = department.task_by_id(task_id)
+        result = getattr(deliverables, "run_" + task["runner"].split(":")[1])(briefed, task)
+        for rel in result["outputs"]:
+            index.register(briefed, rel, actor=task["role"], task=task_id)
+    doors = (briefed / "08_specification/schedule-doors.csv").read_text().splitlines()
+    assert doors[0] == "ID,Wall,Width mm,Height mm,Status" and doors[1].startswith("D-001,W-001,900")
+    assert "Net internal floor area,20.0,m2" in (briefed / "07_analysis/quantities.csv").read_text()
+    assert (briefed / "04_drawings/A-200_elevations.svg").is_file()
+    assert (briefed / "10_issue/package/model.ifc").is_file()
+    assert "SHA-256" in (briefed / "10_issue/transmittal.md").read_text()
+
+
+# ── Climate ──────────────────────────────────────────────────────────────────
+
+def test_epw_summary_and_sun_angles(tmp_path):
+    rows = ["LOCATION,Testville,TS,FRA,SRC,000000,48.86,2.35,1.0,35.0"] + [f"HEADER{i}" for i in range(7)]
+    for month in range(1, 13):
+        for day in range(1, 29):
+            for hour in range(1, 25):
+                temp = 10 + 10 * (1 if 5 <= month <= 9 else -1)
+                rows.append(",".join(["2020", str(month), str(day), str(hour), "0", "x", str(temp)] + ["0"] * 6 + ["100"] + ["0"] * 5))
+    epw = tmp_path / "test.epw"
+    epw.write_text("\n".join(rows))
+    data = climate.parse_epw(epw)
+    assert data["location"]["latitude"] == 48.86 and data["hours"] == 12 * 28 * 24
+    assert data["monthly"][0]["mean_c"] == 0.0 and data["monthly"][6]["mean_c"] == 20.0
+    assert data["annual"]["hdd18"] == 7 * 28 * 18 and data["annual"]["cdd26"] == 0
+    sun = {r["date"][:6]: r for r in climate.sun_table(48.86)}
+    assert sun["Summer"]["noon_altitude_deg"] == pytest.approx(64.6, abs=0.1)
+    assert sun["Winter"]["noon_altitude_deg"] == pytest.approx(17.7, abs=0.1)
+    assert sun["Equino"]["day_length_h"] == 12.0
+
+
+# ── Integration registry ─────────────────────────────────────────────────────
+
+def test_registry_covers_all_17_candidates_with_evidence():
+    entries = registry.integrations()
+    assert sorted(e["candidate"] for e in entries if e["candidate"]) == list(range(1, 18))
+    assert all(not errs for errs in contracts.check_registry().values())
+    for e in entries:
+        assert e["state"] in ("working", "untested", "blocked") and e["evidence"]
+        if e["repo"]:
+            assert e["pinned_commit"], e["id"]
+        if e["host_cost"].startswith("paid"):
+            assert e["profile"] == "proprietary", e["id"]      # proprietary hosts stay optional
+    text = registry.matrix_markdown()
+    assert text.count("\n| ") > 30 and "SpatialLM" in text
+
+
+def test_mcp_config_keeps_existing_entries(tmp_path):
+    config = tmp_path / ".mcp.json"
+    config.write_text(json.dumps({"mcpServers": {"blender": {"type": "stdio", "command": "mine", "args": []}}}))
+    result = registry.write_mcp_config(["blender-mcp", "archlang", "autocad-mcp"], config)
+    servers = json.loads(config.read_text())["mcpServers"]
+    assert servers["blender"]["command"] == "mine"                    # user's entry preserved
+    assert servers["archlang"]["command"] == "npx" and result["added"] == ["archlang"]
+    assert result["skipped"][0]["id"] == "autocad-mcp"                # no confirmed launch line
+
+
+def test_repo_mcp_json_is_secret_free_and_launchable():
+    config = json.loads((REPO / ".mcp.json").read_text())
+    assert "studio" in config["mcpServers"]
+    blob = json.dumps(config)
+    for value in secrets.load().values():
+        if value:
+            assert value not in blob
+    assert "env" not in config["mcpServers"]["studio"]
+
+
+# ── MCP server over real stdio ───────────────────────────────────────────────
+
+def test_mcp_server_speaks_stdio_and_serves_typed_tools(briefed):
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    async def session():
+        env = {**os.environ, "STUDIO_PROJECT": str(briefed)}
+        params = StdioServerParameters(command=sys.executable, args=["-m", "archstudio.mcp_server"], env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write) as client:
+                await client.initialize()
+                tools = (await client.list_tools()).tools
+                status = await client.call_tool("studio_status", {})
+                facts = await client.call_tool("model_get", {})
+                bad = await client.call_tool("task_complete", {"task_id": "S2-G", "agent": "x", "summary": "approve"})
+                return tools, status, facts, bad
+
+    tools, status, facts, bad = asyncio.run(session())
+    names = {t.name for t in tools}
+    assert {"studio_status", "intake_answer", "rfi_raise", "department_run", "department_next",
+            "task_claim", "task_complete", "index_search", "index_register", "model_set",
+            "export_ifc", "integrations_list"} <= names
+    assert not any("approve" in n or "secret" in n or "credential" in n for n in names)
+    assert all(t.description and t.input_schema for t in tools)
+    payload = json.loads(status.content[0].text)
+    assert payload["project"]["name"] == "Test house" and payload["project"]["units"] == "mm"
+    assert json.loads(facts.content[0].text)["facts"]["totals"]["net_internal_area_m2"] == 20.0
+    refused = json.loads(bad.content[0].text)
+    assert refused["ok"] is False and "sign-off" in refused["error"]
+
+
+# ── Generated agents stay in step with the department ────────────────────────
+
+def test_agent_files_match_the_department_definition(tmp_path):
+    from archstudio.agents import export_agents
+    export_agents(tmp_path)
+    for path in sorted((tmp_path / ".claude").rglob("*.md")) + [tmp_path / "docs" / "DEPARTMENT.md"]:
+        committed = REPO / path.relative_to(tmp_path)
+        assert committed.is_file(), f"run `studio agents`: {committed} is missing"
+        assert committed.read_text() == path.read_text(), f"run `studio agents`: {committed} is stale"
+
+
+@pytest.mark.skipif(find_blender()["mode"] == "none" or not shutil.which("ffmpeg"),
+                    reason="needs Blender (or bpy) and ffmpeg")
+def test_walkthrough_film_is_rendered_and_encoded(briefed):
+    from archstudio import render
+    result = render.render(briefed / MODEL_FILE, briefed / "06_visuals", samples=4, width=320, height=180,
+                           walkthrough=4)
+    assert result["frames"] == 4
+    assert (briefed / "06_visuals/walkthrough.mp4").stat().st_size > 1000
+    assert (briefed / "06_visuals/scene.blend").is_file() and (briefed / "06_visuals/model.glb").is_file()

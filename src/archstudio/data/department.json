@@ -1,0 +1,908 @@
+{
+  "schema_version": "1.0",
+  "basis": "Stages follow the RIBA Plan of Work 2020 (0-4). Rough AIA equivalents: 0-1 Pre-design, 2 Schematic design, 3 Design development, 4 Construction documents.",
+  "stages": [
+    {
+      "id": "0",
+      "name": "Strategic definition",
+      "purpose": "Open the project and agree what is being asked for."
+    },
+    {
+      "id": "1",
+      "name": "Preparation and briefing",
+      "purpose": "Gather what exists: survey, site, climate, rules."
+    },
+    {
+      "id": "2",
+      "name": "Concept design",
+      "purpose": "Options, the first model, plans, visuals and a concept report."
+    },
+    {
+      "id": "3",
+      "name": "Spatial coordination",
+      "purpose": "Developed, coordinated design ready for a planning submission."
+    },
+    {
+      "id": "4",
+      "name": "Technical design",
+      "purpose": "Drawings, schedules, specification and quantities for tender."
+    }
+  ],
+  "roles": [
+    {
+      "id": "project-lead",
+      "name": "Project Lead",
+      "purpose": "Design director. Owns the programme, coordinates the department, chairs stage reviews and talks to the client.",
+      "tools": [
+        "studio"
+      ]
+    },
+    {
+      "id": "document-controller",
+      "name": "Document Controller",
+      "purpose": "Keeps the project index, file naming, revisions, the drawing register and issued packages in order.",
+      "tools": [
+        "studio"
+      ]
+    },
+    {
+      "id": "brief-manager",
+      "name": "Brief Manager",
+      "purpose": "Takes the brief, chases missing information through RFIs and keeps the requirements current.",
+      "tools": [
+        "studio"
+      ]
+    },
+    {
+      "id": "surveyor",
+      "name": "Surveyor",
+      "purpose": "Turns photos, scans and existing drawings into a measured or clearly-marked inferred model of what exists.",
+      "tools": [
+        "spatiallm",
+        "roomsmith",
+        "openhouse-3d",
+        "mesh2cad",
+        "studio"
+      ]
+    },
+    {
+      "id": "site-analyst",
+      "name": "Site Analyst",
+      "purpose": "Site, context, terrain and orientation.",
+      "tools": [
+        "blendergis",
+        "qgis-mcp",
+        "studio"
+      ]
+    },
+    {
+      "id": "concept-designer",
+      "name": "Concept Designer",
+      "purpose": "Develops design options and authors the building model and plans as code.",
+      "tools": [
+        "archlang",
+        "pascal-editor",
+        "newera",
+        "studio"
+      ]
+    },
+    {
+      "id": "bim-coordinator",
+      "name": "BIM Coordinator",
+      "purpose": "Owns the coordinated model, IFC exports, schedules and native CAD/BIM files.",
+      "tools": [
+        "blender-mcp",
+        "freecad-mcp",
+        "bonsai-mcp",
+        "ifc-lite",
+        "ddc-editor",
+        "sketchup-mcp2",
+        "rvt-mcp",
+        "autocad-mcp",
+        "rhinomcp",
+        "studio"
+      ]
+    },
+    {
+      "id": "technical-designer",
+      "name": "Technical Designer",
+      "purpose": "Plans, sections, elevations, details and the drawing set.",
+      "tools": [
+        "archlang",
+        "freecad-mcp",
+        "autocad-mcp",
+        "build123d-mcp",
+        "studio"
+      ]
+    },
+    {
+      "id": "environmental-analyst",
+      "name": "Environmental Analyst",
+      "purpose": "Climate, sun, daylight and energy.",
+      "tools": [
+        "ladybug",
+        "energyplus-mcp",
+        "studio"
+      ]
+    },
+    {
+      "id": "visualiser",
+      "name": "Visualiser",
+      "purpose": "Renders, material studies and walkthrough films.",
+      "tools": [
+        "blender-mcp",
+        "blender-skills",
+        "openhouse-3d",
+        "roomsmith",
+        "studio"
+      ]
+    },
+    {
+      "id": "specification-writer",
+      "name": "Specification Writer",
+      "purpose": "Outline and full specification, materials and finishes.",
+      "tools": [
+        "studio"
+      ]
+    },
+    {
+      "id": "cost-consultant",
+      "name": "Cost Consultant",
+      "purpose": "Areas, quantities and the cost plan. Never invents rates: unit rates come from the user or a cited source.",
+      "tools": [
+        "ifc-lite",
+        "studio"
+      ]
+    },
+    {
+      "id": "compliance-reviewer",
+      "name": "Compliance Reviewer",
+      "purpose": "Regulatory context, planning statements and compliance checklists. Flags everything for professional sign-off.",
+      "tools": [
+        "studio"
+      ]
+    },
+    {
+      "id": "design-reviewer",
+      "name": "Design Reviewer",
+      "purpose": "Independent QA: checks models, drawings and documents against the brief and against each other before a stage closes.",
+      "tools": [
+        "ifc-lite",
+        "studio"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "S0-01",
+      "title": "Open the project and file index",
+      "stage": "0",
+      "role": "document-controller",
+      "depends_on": [],
+      "runner": "auto:setup",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "_studio/index.json"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Create the folder structure, index what is there and start the audit log."
+    },
+    {
+      "id": "S0-02",
+      "title": "Take the brief",
+      "stage": "0",
+      "role": "brief-manager",
+      "depends_on": [
+        "S0-01"
+      ],
+      "runner": "auto:brief",
+      "needs": [
+        "project.type",
+        "project.description",
+        "project.address",
+        "project.country",
+        "brief.spaces",
+        "outputs.stage"
+      ],
+      "tools": [],
+      "outputs": [
+        "00_brief/project-brief.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Collect the intake answers into a brief. Missing required answers become RFIs."
+    },
+    {
+      "id": "S1-01",
+      "title": "Project execution plan",
+      "stage": "1",
+      "role": "project-lead",
+      "depends_on": [
+        "S0-02"
+      ],
+      "runner": "auto:execution_plan",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "00_brief/project-execution-plan.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Who does what, with which tools, in which formats: roles, deliverables, information standards."
+    },
+    {
+      "id": "S1-02",
+      "title": "Existing conditions survey",
+      "stage": "1",
+      "role": "surveyor",
+      "depends_on": [
+        "S0-02"
+      ],
+      "runner": "auto:survey",
+      "needs": [],
+      "tools": [
+        "spatiallm",
+        "roomsmith",
+        "openhouse-3d",
+        "mesh2cad"
+      ],
+      "outputs": [
+        "01_survey/derived/survey-report.md"
+      ],
+      "acceptance": [
+        "Every reconstructed element is marked measured or inferred with a confidence value",
+        "The scale calibration source is stated, or the report says plainly that scale is unverified",
+        "Originals in 01_survey/originals are untouched (index verify passes)"
+      ],
+      "scope": "concept",
+      "brief": "Reconstruct what exists from the photos, scans and drawings the user pointed to. Skipped when there is nothing to survey."
+    },
+    {
+      "id": "S1-03",
+      "title": "Site and context appraisal",
+      "stage": "1",
+      "role": "site-analyst",
+      "depends_on": [
+        "S0-02"
+      ],
+      "runner": "auto:site",
+      "needs": [],
+      "tools": [
+        "blendergis",
+        "qgis-mcp"
+      ],
+      "outputs": [
+        "02_site/site-appraisal.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Location, orientation, access, terrain and context from the site data provided."
+    },
+    {
+      "id": "S1-04",
+      "title": "Climate baseline",
+      "stage": "1",
+      "role": "environmental-analyst",
+      "depends_on": [
+        "S0-02"
+      ],
+      "runner": "auto:climate",
+      "needs": [],
+      "tools": [
+        "ladybug"
+      ],
+      "outputs": [
+        "07_analysis/climate-baseline.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Monthly temperatures, heating and cooling demand indicators and sun angles from the weather file and latitude."
+    },
+    {
+      "id": "S1-05",
+      "title": "Regulatory context register",
+      "stage": "1",
+      "role": "compliance-reviewer",
+      "depends_on": [
+        "S0-02"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/regulatory-register.md"
+      ],
+      "acceptance": [
+        "Each entry names the regulation or policy, its source and the date checked",
+        "Nothing is stated as compliant; items are listed for professional review"
+      ],
+      "scope": "concept",
+      "brief": "List the planning policy and building regulations that apply in the project's country and what each needs from the design."
+    },
+    {
+      "id": "S2-01",
+      "title": "Building model",
+      "stage": "2",
+      "role": "concept-designer",
+      "depends_on": [
+        "S0-02",
+        "S1-02",
+        "S1-03"
+      ],
+      "runner": "auto:model",
+      "needs": [],
+      "tools": [
+        "archlang",
+        "pascal-editor",
+        "newera"
+      ],
+      "outputs": [
+        "03_model/building.model.json"
+      ],
+      "acceptance": [
+        "03_model/building.model.json passes `studio model check`",
+        "Every space in the brief is present, or an RFI explains why not",
+        "Provenance status is set honestly on every element"
+      ],
+      "scope": "concept",
+      "brief": "Author or update the canonical building model that satisfies the brief. Passes automatically when a valid model already exists."
+    },
+    {
+      "id": "S2-02",
+      "title": "Concept plans",
+      "stage": "2",
+      "role": "technical-designer",
+      "depends_on": [
+        "S2-01"
+      ],
+      "runner": "auto:plans",
+      "needs": [],
+      "tools": [
+        "archlang"
+      ],
+      "outputs": [
+        "04_drawings/A-100_ground-floor-plan.svg",
+        "04_drawings/A-100_ground-floor-plan.dxf"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Dimensioned plan sheet (SVG) and CAD file (DXF) generated from the model, read back and checked."
+    },
+    {
+      "id": "S2-03",
+      "title": "Concept BIM model",
+      "stage": "2",
+      "role": "bim-coordinator",
+      "depends_on": [
+        "S2-01"
+      ],
+      "runner": "auto:ifc",
+      "needs": [],
+      "tools": [
+        "ifc-lite"
+      ],
+      "outputs": [
+        "05_bim/model.ifc",
+        "05_bim/ifc-check.json"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "IFC4 export with spaces, walls, openings, quantities and provenance, validated after writing."
+    },
+    {
+      "id": "S2-04",
+      "title": "Sun and orientation study",
+      "stage": "2",
+      "role": "environmental-analyst",
+      "depends_on": [
+        "S2-01",
+        "S1-04"
+      ],
+      "runner": "auto:solar",
+      "needs": [],
+      "tools": [
+        "ladybug"
+      ],
+      "outputs": [
+        "07_analysis/solar-study.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Window areas by orientation and sun altitude at the solstices and equinox for the site latitude."
+    },
+    {
+      "id": "S2-05",
+      "title": "Concept visuals",
+      "stage": "2",
+      "role": "visualiser",
+      "depends_on": [
+        "S2-01"
+      ],
+      "runner": "auto:render",
+      "needs": [],
+      "tools": [
+        "blender-mcp",
+        "blender-skills"
+      ],
+      "outputs": [
+        "06_visuals/render_exterior.png",
+        "06_visuals/render_interior.png"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Exterior and interior renders of the model in Blender (headless), plus the .blend and a glTF."
+    },
+    {
+      "id": "S2-06",
+      "title": "Area schedule and cost framework",
+      "stage": "2",
+      "role": "cost-consultant",
+      "depends_on": [
+        "S2-01"
+      ],
+      "runner": "auto:areas",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "07_analysis/area-schedule.md",
+        "07_analysis/area-schedule.csv",
+        "07_analysis/cost-plan.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Net areas per space and an elemental cost table. Rates are left empty until the user supplies them."
+    },
+    {
+      "id": "S2-07",
+      "title": "Concept design report",
+      "stage": "2",
+      "role": "project-lead",
+      "depends_on": [
+        "S2-02",
+        "S2-03",
+        "S2-04",
+        "S2-05",
+        "S2-06",
+        "S1-01"
+      ],
+      "runner": "auto:concept_report",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/stage-2-concept-report.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "One document that assembles the brief, drawings, areas, visuals and open questions for the client."
+    },
+    {
+      "id": "S2-08",
+      "title": "Concept design review",
+      "stage": "2",
+      "role": "design-reviewer",
+      "depends_on": [
+        "S2-02",
+        "S2-03"
+      ],
+      "runner": "auto:review",
+      "needs": [],
+      "tools": [
+        "ifc-lite"
+      ],
+      "outputs": [
+        "09_reports/stage-2-review.md"
+      ],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "Independent checks: model validity, IFC validation, DXF audit, index integrity and how reliable the dimensions are."
+    },
+    {
+      "id": "S2-G",
+      "title": "Stage 2 sign-off",
+      "stage": "2",
+      "role": "project-lead",
+      "depends_on": [
+        "S2-07",
+        "S2-08",
+        "S1-05"
+      ],
+      "runner": "gate",
+      "needs": [],
+      "tools": [],
+      "outputs": [],
+      "acceptance": [],
+      "scope": "concept",
+      "brief": "A person reads the concept report and review, then approves or sends it back. Needs the operator PIN."
+    },
+    {
+      "id": "S3-01",
+      "title": "Coordinated model",
+      "stage": "3",
+      "role": "bim-coordinator",
+      "depends_on": [
+        "S2-G"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [
+        "blender-mcp",
+        "freecad-mcp",
+        "bonsai-mcp",
+        "pascal-editor",
+        "ddc-editor",
+        "ifc-lite"
+      ],
+      "outputs": [
+        "03_model/building.model.json",
+        "05_bim/model.ifc"
+      ],
+      "acceptance": [
+        "Client comments from the Stage 2 sign-off are addressed or raised as RFIs",
+        "IFC re-exported and `studio model check` passes",
+        "Native files registered in the index with their program"
+      ],
+      "scope": "developed",
+      "brief": "Develop the model in the native tools, coordinate structure and services zones, and re-export IFC."
+    },
+    {
+      "id": "S3-02",
+      "title": "General arrangement drawings",
+      "stage": "3",
+      "role": "technical-designer",
+      "depends_on": [
+        "S3-01"
+      ],
+      "runner": "auto:ga_drawings",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "04_drawings/A-100_ground-floor-plan.svg",
+        "04_drawings/A-200_elevations.svg"
+      ],
+      "acceptance": [],
+      "scope": "developed",
+      "brief": "Plans and four elevations regenerated from the coordinated model."
+    },
+    {
+      "id": "S3-03",
+      "title": "Environmental analysis",
+      "stage": "3",
+      "role": "environmental-analyst",
+      "depends_on": [
+        "S3-01",
+        "S1-04"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [
+        "ladybug",
+        "energyplus-mcp"
+      ],
+      "outputs": [
+        "07_analysis/environmental-analysis.md"
+      ],
+      "acceptance": [
+        "Inputs, weather file and software versions are recorded",
+        "Results state their limits; no compliance claims"
+      ],
+      "scope": "developed",
+      "brief": "Daylight, overheating risk and energy demand using Ladybug or EnergyPlus."
+    },
+    {
+      "id": "S3-04",
+      "title": "Outline specification",
+      "stage": "3",
+      "role": "specification-writer",
+      "depends_on": [
+        "S2-G"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "08_specification/outline-specification.md"
+      ],
+      "acceptance": [
+        "Every element type in the model has a specification entry",
+        "Products are performance-described unless the user named one"
+      ],
+      "scope": "developed",
+      "brief": "Materials, performance and workmanship by building element, keyed to the model."
+    },
+    {
+      "id": "S3-05",
+      "title": "Visualisation set and walkthrough",
+      "stage": "3",
+      "role": "visualiser",
+      "depends_on": [
+        "S3-01"
+      ],
+      "runner": "auto:walkthrough",
+      "needs": [],
+      "tools": [
+        "blender-mcp",
+        "blender-skills",
+        "openhouse-3d"
+      ],
+      "outputs": [
+        "06_visuals/walkthrough.mp4"
+      ],
+      "acceptance": [],
+      "scope": "developed",
+      "brief": "Updated renders and an orbit walkthrough film."
+    },
+    {
+      "id": "S3-06",
+      "title": "Cost plan",
+      "stage": "3",
+      "role": "cost-consultant",
+      "depends_on": [
+        "S3-01"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "07_analysis/cost-plan.md"
+      ],
+      "acceptance": [
+        "Every rate has a source and date",
+        "Quantities match the current model take-off"
+      ],
+      "scope": "developed",
+      "brief": "Elemental cost plan from the model quantities and rates supplied by the user or a cited source."
+    },
+    {
+      "id": "S3-07",
+      "title": "Consultant coordination register",
+      "stage": "3",
+      "role": "project-lead",
+      "depends_on": [
+        "S2-G"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/consultant-coordination.md"
+      ],
+      "acceptance": [
+        "Structural, services and other consultant inputs needed are listed with owner and date"
+      ],
+      "scope": "developed",
+      "brief": "What is needed from the structural engineer, services engineer and others, and by when."
+    },
+    {
+      "id": "S3-08",
+      "title": "Model validation",
+      "stage": "3",
+      "role": "design-reviewer",
+      "depends_on": [
+        "S3-01"
+      ],
+      "runner": "auto:model_validation",
+      "needs": [],
+      "tools": [
+        "ifc-lite"
+      ],
+      "outputs": [
+        "05_bim/ifc-check.json"
+      ],
+      "acceptance": [],
+      "scope": "developed",
+      "brief": "Schema validation and geometry diagnostics on the coordinated IFC."
+    },
+    {
+      "id": "S3-09",
+      "title": "Design and access statement",
+      "stage": "3",
+      "role": "compliance-reviewer",
+      "depends_on": [
+        "S3-02"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/design-statement.md"
+      ],
+      "acceptance": [
+        "Refers to the regulatory register",
+        "Marked as a draft for professional review"
+      ],
+      "scope": "developed",
+      "brief": "The written case for the design for a planning submission."
+    },
+    {
+      "id": "S3-G",
+      "title": "Stage 3 sign-off",
+      "stage": "3",
+      "role": "project-lead",
+      "depends_on": [
+        "S3-02",
+        "S3-03",
+        "S3-04",
+        "S3-05",
+        "S3-06",
+        "S3-07",
+        "S3-08",
+        "S3-09"
+      ],
+      "runner": "gate",
+      "needs": [],
+      "tools": [],
+      "outputs": [],
+      "acceptance": [],
+      "scope": "developed",
+      "brief": "A person approves the developed design before technical work starts. Needs the operator PIN."
+    },
+    {
+      "id": "S4-01",
+      "title": "Technical drawings and details",
+      "stage": "4",
+      "role": "technical-designer",
+      "depends_on": [
+        "S3-G"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [
+        "freecad-mcp",
+        "autocad-mcp",
+        "build123d-mcp",
+        "archlang"
+      ],
+      "outputs": [
+        "04_drawings/technical-drawing-list.md"
+      ],
+      "acceptance": [
+        "Every drawing is in the index with number, title, scale and revision",
+        "Details reference the specification"
+      ],
+      "scope": "technical",
+      "brief": "Construction-level plans, sections and details."
+    },
+    {
+      "id": "S4-02",
+      "title": "Schedules",
+      "stage": "4",
+      "role": "bim-coordinator",
+      "depends_on": [
+        "S3-G"
+      ],
+      "runner": "auto:schedules",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "08_specification/schedule-rooms.csv",
+        "08_specification/schedule-doors.csv",
+        "08_specification/schedule-windows.csv",
+        "08_specification/schedule-walls.csv"
+      ],
+      "acceptance": [],
+      "scope": "technical",
+      "brief": "Room, door, window and wall schedules straight from the model."
+    },
+    {
+      "id": "S4-03",
+      "title": "Full specification",
+      "stage": "4",
+      "role": "specification-writer",
+      "depends_on": [
+        "S3-G",
+        "S3-04"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "08_specification/specification.md"
+      ],
+      "acceptance": [
+        "Consistent with the schedules and drawings",
+        "Clauses needing an engineer or specialist are flagged"
+      ],
+      "scope": "technical",
+      "brief": "Complete specification for tender."
+    },
+    {
+      "id": "S4-04",
+      "title": "Quantities take-off",
+      "stage": "4",
+      "role": "cost-consultant",
+      "depends_on": [
+        "S3-G"
+      ],
+      "runner": "auto:qto",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "07_analysis/quantities.csv",
+        "07_analysis/quantities.md"
+      ],
+      "acceptance": [],
+      "scope": "technical",
+      "brief": "Measured quantities by element from the model."
+    },
+    {
+      "id": "S4-05",
+      "title": "Compliance checklist",
+      "stage": "4",
+      "role": "compliance-reviewer",
+      "depends_on": [
+        "S4-01"
+      ],
+      "runner": "agent",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/compliance-checklist.md"
+      ],
+      "acceptance": [
+        "Each item cites the clause checked",
+        "Each item has a named professional reviewer field left for a person"
+      ],
+      "scope": "technical",
+      "brief": "Clause-by-clause checklist against the regulatory register."
+    },
+    {
+      "id": "S4-06",
+      "title": "Final QA and drawing register",
+      "stage": "4",
+      "role": "design-reviewer",
+      "depends_on": [
+        "S4-01",
+        "S4-02",
+        "S4-03",
+        "S4-04",
+        "S4-05"
+      ],
+      "runner": "auto:final_qa",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "09_reports/final-qa.md",
+        "10_issue/drawing-register.md"
+      ],
+      "acceptance": [],
+      "scope": "technical",
+      "brief": "Last cross-check and the register of everything to be issued."
+    },
+    {
+      "id": "S4-07",
+      "title": "Issue package and transmittal",
+      "stage": "4",
+      "role": "document-controller",
+      "depends_on": [
+        "S4-06"
+      ],
+      "runner": "auto:issue",
+      "needs": [],
+      "tools": [],
+      "outputs": [
+        "10_issue/transmittal.md"
+      ],
+      "acceptance": [],
+      "scope": "technical",
+      "brief": "Collect the issued files, mark them PUBLISHED and write the transmittal with hashes."
+    },
+    {
+      "id": "S4-G",
+      "title": "Issue sign-off",
+      "stage": "4",
+      "role": "project-lead",
+      "depends_on": [
+        "S4-07"
+      ],
+      "runner": "gate",
+      "needs": [],
+      "tools": [],
+      "outputs": [],
+      "acceptance": [],
+      "scope": "technical",
+      "brief": "A person authorises the package to leave the studio. Needs the operator PIN."
+    }
+  ]
+}

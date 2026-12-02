@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/rfi.schema.json",
+  "title": "RFI register",
+  "description": "_studio/rfi.json: requests for information raised instead of guessing.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "next",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "next": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "raised_by",
+          "blocks",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^RFI-[0-9]{3,}$"
+          },
+          "question": {
+            "type": "string"
+          },
+          "question_id": {
+            "type": "string"
+          },
+          "raised_by": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "answered",
+              "assumed"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "answered_by": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "groups": [
+    {
+      "id": "project",
+      "title": "Project basics",
+      "questions": [
+        {"id": "project.type", "prompt": "What kind of project is this?", "type": "choice",
+         "choices": ["new-build", "extension", "refurbishment", "interior", "survey-only"], "required": true},
+        {"id": "project.description", "prompt": "Describe the project in a sentence or two", "type": "text", "required": true},
+        {"id": "project.client", "prompt": "Client name", "type": "text", "required": false},
+        {"id": "project.address", "prompt": "Site address", "type": "text", "required": true},
+        {"id": "project.country", "prompt": "Country (sets which regulations the compliance register refers to)", "type": "text", "required": true},
+        {"id": "project.budget", "prompt": "Construction budget, with currency (or 'unknown')", "type": "text", "required": false},
+        {"id": "project.programme", "prompt": "Key dates or deadline (or 'none')", "type": "text", "required": false}
+      ]
+    },
+    {
+      "id": "requirements",
+      "title": "What the client needs",
+      "questions": [
+        {"id": "brief.spaces", "prompt": "Rooms or spaces required, with rough sizes if known", "type": "text", "required": true,
+         "help": "Example: living 25 m2, kitchen 12 m2, 2 bedrooms 12 m2 each, bathroom"},
+        {"id": "brief.occupants", "prompt": "Who uses the building, and how many people", "type": "text", "required": false},
+        {"id": "brief.style", "prompt": "Design intent, references or style words", "type": "text", "required": false},
+        {"id": "brief.constraints", "prompt": "Known constraints (planning, heritage, neighbours, structure, access)", "type": "text", "required": false},
+        {"id": "brief.sustainability", "prompt": "Environmental targets (for example Passivhaus, RE2020, net-zero, none)", "type": "text", "required": false},
+        {"id": "brief.accessibility", "prompt": "Accessibility requirements", "type": "text", "required": false}
+      ]
+    },
+    {
+      "id": "existing",
+      "title": "Existing conditions — point me to your files",
+      "questions": [
+        {"id": "files.photos", "prompt": "Folder or files with photos or video of the existing rooms or site", "type": "paths", "required": false,
+         "dest": "01_survey/originals", "help": "Leave empty if there are none. Files are copied in; your originals are not touched."},
+        {"id": "files.scans", "prompt": "Point clouds or scans (.ply .e57 .las .laz)", "type": "paths", "required": false, "dest": "01_survey/originals"},
+        {"id": "files.drawings", "prompt": "Existing drawings or models (.dwg .dxf .pdf .ifc .rvt .skp)", "type": "paths", "required": false, "dest": "01_survey/originals"},
+        {"id": "survey.reference_dimension", "prompt": "One real measurement taken on site, to calibrate scale", "type": "text", "required": false,
+         "help": "Example: 'living room north wall = 4.82 m, tape'. Without this, anything rebuilt from photos stays an estimate."},
+        {"id": "survey.ceiling_height", "prompt": "Ceiling height in millimetres, if measured", "type": "number", "required": false}
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Site and climate",
+      "questions": [
+        {"id": "site.latitude", "prompt": "Site latitude in decimal degrees", "type": "number", "required": false},
+        {"id": "site.longitude", "prompt": "Site longitude in decimal degrees", "type": "number", "required": false},
+        {"id": "site.true_north", "prompt": "Angle of true north from the top of your drawings, in degrees clockwise", "type": "number", "required": false},
+        {"id": "files.site", "prompt": "Site plan, land registry or GIS files (.geojson .gpkg .shp .kml .dxf)", "type": "paths", "required": false, "dest": "02_site"},
+        {"id": "files.weather", "prompt": "Weather file for the location (.epw)", "type": "paths", "required": false, "dest": "02_site",
+         "help": "Free EPW files: https://climate.onebuilding.org — needed for the climate baseline."}
+      ]
+    },
+    {
+      "id": "outputs",
+      "title": "What you want out",
+      "questions": [
+        {"id": "outputs.stage", "prompt": "How far should the studio take this?", "type": "choice",
+         "choices": ["concept", "developed", "technical"], "required": true, "default": "concept",
+         "help": "concept = Stage 2, developed = Stage 3, technical = Stage 4."},
+        {"id": "outputs.host_apps", "prompt": "Programs you want native files for (blender, freecad, sketchup, revit, autocad, rhino, none)", "type": "text", "required": false, "default": "blender, freecad"},
+        {"id": "outputs.visuals", "prompt": "Renders and a walkthrough video?", "type": "bool", "required": false, "default": "y"},
+        {"id": "outputs.language", "prompt": "Language for documents", "type": "text", "required": false, "default": "English"}
+      ]
+    }
+  ]
+}

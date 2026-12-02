@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/building-model.schema.json",
+  "title": "Canonical building model",
+  "description": "Geometry every program in the studio reads and writes. Millimetres; +X east, +Y north, +Z up; right-handed.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "units",
+    "levels",
+    "spaces",
+    "walls",
+    "openings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "name": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "length"
+      ],
+      "properties": {
+        "length": {
+          "const": "mm"
+        },
+        "angle": {
+          "const": "deg"
+        }
+      }
+    },
+    "axes": {
+      "type": "object"
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "elevation",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "elevation": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "spaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "level",
+          "polygon",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "function": {
+            "type": "string"
+          },
+          "polygon": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "status",
+              "confidence"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "measured",
+                  "inferred",
+                  "approved",
+                  "synthetic"
+                ],
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+              },
+              "source": {
+                "type": "string",
+                "description": "Index id or description of where the geometry came from."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "walls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "level",
+          "start",
+          "end",
+          "thickness",
+          "height",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "start": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "end": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "thickness": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "external": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "status",
+              "confidence"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "measured",
+                  "inferred",
+                  "approved",
+                  "synthetic"
+                ],
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+              },
+              "source": {
+                "type": "string",
+                "description": "Index id or description of where the geometry came from."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "openings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "wall",
+          "offset",
+          "width",
+          "height",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "door",
+              "window"
+            ]
+          },
+          "wall": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Distance along the wall centreline from its start to the centre of the opening."
+          },
+          "width": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sill": {
+            "type": "number",
+            "minimum": 0
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "status",
+              "confidence"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "measured",
+                  "inferred",
+                  "approved",
+                  "synthetic"
+                ],
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+              },
+              "source": {
+                "type": "string",
+                "description": "Index id or description of where the geometry came from."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "slabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "level",
+          "polygon",
+          "thickness",
+          "provenance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "polygon": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "thickness": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "provenance": {
+            "type": "object",
+            "required": [
+              "status",
+              "confidence"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "measured",
+                  "inferred",
+                  "approved",
+                  "synthetic"
+                ],
+                "description": "measured: from a survey, scan or tape. inferred: estimated, not a dimension. approved: confirmed by a person. synthetic: generated reference geometry."
+              },
+              "source": {
+                "type": "string",
+                "description": "Index id or description of where the geometry came from."
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
