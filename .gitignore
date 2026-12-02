@@ -1,0 +1,17 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Your projects live here by default and are yours, not the repo's
+projects/
+
+# Never commit credentials (the studio keeps them outside the repo anyway)
+credentials.env
+*.env
+.env*
+*.enc
+
+# OS
+.DS_Store

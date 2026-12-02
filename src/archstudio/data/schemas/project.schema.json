@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/project.schema.json",
+  "title": "Project record",
+  "description": "studio.project.json: the canonical record of one project.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "code",
+    "stage",
+    "units",
+    "coordinate_system",
+    "scale_calibration",
+    "brief"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "number": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "client": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "originator": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "required": [
+        "length",
+        "area",
+        "volume",
+        "angle"
+      ],
+      "properties": {
+        "system": {
+          "enum": [
+            "metric",
+            "imperial"
+          ]
+        },
+        "length": {
+          "const": "mm"
+        },
+        "area": {
+          "const": "m2"
+        },
+        "volume": {
+          "const": "m3"
+        },
+        "angle": {
+          "const": "deg"
+        },
+        "display_length": {
+          "type": "string"
+        }
+      }
+    },
+    "coordinate_system": {
+      "type": "object",
+      "required": [
+        "handedness",
+        "x",
+        "y",
+        "z",
+        "true_north_deg"
+      ],
+      "properties": {
+        "handedness": {
+          "const": "right"
+        },
+        "x": {
+          "const": "east"
+        },
+        "y": {
+          "const": "north"
+        },
+        "z": {
+          "const": "up"
+        },
+        "local_origin": {
+          "type": "string"
+        },
+        "true_north_deg": {
+          "type": "number"
+        },
+        "crs": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "EPSG code once georeferenced."
+        },
+        "site_origin": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "scale_calibration": {
+      "type": "object",
+      "required": [
+        "method",
+        "confidence"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "none",
+            "tape-measurement",
+            "scan",
+            "known-object"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "classification": {
+      "type": "string"
+    },
+    "brief": {
+      "type": "object",
+      "description": "Intake answers keyed by question id."
+    }
+  }
+}

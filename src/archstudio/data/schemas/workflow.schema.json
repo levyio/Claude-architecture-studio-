@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/workflow.schema.json",
+  "title": "Workflow state",
+  "description": "_studio/workflow.json: the status of every department task.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "outputs"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "waiting",
+              "ready",
+              "in_progress",
+              "awaiting_info",
+              "awaiting_approval",
+              "done",
+              "skipped",
+              "out_of_scope",
+              "blocked",
+              "failed"
+            ]
+          },
+          "by": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agent_needed": {
+            "type": "boolean"
+          },
+          "returned": {
+            "type": "string",
+            "description": "Set on a sign-off that was sent back; cleared when it is resubmitted."
+          }
+        }
+      }
+    }
+  }
+}

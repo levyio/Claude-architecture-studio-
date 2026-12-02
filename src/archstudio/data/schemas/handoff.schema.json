@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/handoff.schema.json",
+  "title": "Task handoff",
+  "description": "The written contract an agent works from when it claims a task.",
+  "type": "object",
+  "required": [
+    "contract",
+    "task",
+    "title",
+    "stage",
+    "role",
+    "project",
+    "what_to_do",
+    "inputs",
+    "required_outputs",
+    "acceptance",
+    "rules",
+    "when_done"
+  ],
+  "properties": {
+    "contract": {
+      "const": "archstudio.handoff/1.0"
+    },
+    "task": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string"
+    },
+    "role": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "purpose"
+      ]
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "folder",
+        "units",
+        "coordinate_system",
+        "scale_calibration"
+      ]
+    },
+    "what_to_do": {
+      "type": "string"
+    },
+    "brief": {
+      "type": "object"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from_task",
+          "status",
+          "files"
+        ],
+        "properties": {
+          "from_task": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "required_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suggested_tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "open_rfis": {
+      "type": "array"
+    },
+    "when_done": {
+      "type": "string"
+    },
+    "issued": {
+      "type": "string"
+    }
+  }
+}

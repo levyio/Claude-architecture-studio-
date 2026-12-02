@@ -1,0 +1,15 @@
+plan "Garden studio" {
+  units mm
+  grid 50
+  north up
+  dims auto all
+  room id=studio at (0,0) size 5000x4000 label "Studio" uses office
+  room id=store right-of studio size 2000x4000 label "Store" uses storage
+  room id=porch below studio size 3000x1500 label "Entry" uses entry
+  walls from rooms exterior 200 partition 100
+  door on porch.bottom at center width 900 swing into porch
+  door between porch and studio at center width 900 swing into studio
+  door between studio and store at center width 800 swing into store
+  window on studio.top at center width 1800
+  window on store.right at center width 900
+}

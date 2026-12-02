@@ -1,5 +1,15 @@
 {
   "mcpServers": {
+    "studio": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "studio",
+        "mcp"
+      ]
+    },
     "blender": {
       "type": "stdio",
       "command": "uvx",
@@ -12,6 +22,14 @@
       "command": "uvx",
       "args": [
         "freecad-mcp"
+      ]
+    },
+    "archlang": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@chanmeng666/archlang-mcp@0.2.54"
       ]
     }
   }

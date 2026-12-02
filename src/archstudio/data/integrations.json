@@ -1,0 +1,918 @@
+{
+  "schema_version": "1.0",
+  "checked": "2026-12-02",
+  "integrations": [
+    {
+      "id": "studio",
+      "candidate": null,
+      "name": "AI Architecture Studio (this repo)",
+      "repo": null,
+      "pinned_commit": null,
+      "kind": "mcp-server + cli",
+      "capability": "Orchestration: project index, intake, department workflow, plans, IFC, renders",
+      "license": "see repository",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "none at run time",
+      "package": null,
+      "install": [
+        "./install.sh"
+      ],
+      "mcp": {
+        "command": "uv",
+        "args": [
+          "run",
+          "--quiet",
+          "studio",
+          "mcp"
+        ]
+      },
+      "state": "working",
+      "evidence": "Exercised by this repository's test suite on Linux, Python 3.13.",
+      "profile": "core",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 24,
+        "detail": "Started over stdio in the test suite; studio_status, model_get and a refused sign-off were called."
+      }
+    },
+    {
+      "id": "ezdxf",
+      "candidate": null,
+      "name": "ezdxf",
+      "repo": "https://github.com/mozman/ezdxf",
+      "pinned_commit": "05e31ac97b297ed9295625bf67dea70e40b7e68f",
+      "kind": "library",
+      "capability": "DXF read/write with audit",
+      "license": "MIT",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "none at run time",
+      "package": {
+        "registry": "pypi",
+        "name": "ezdxf",
+        "version": "1.4.5"
+      },
+      "install": [],
+      "mcp": null,
+      "state": "working",
+      "evidence": "Used for every DXF the studio writes; files are read back and audited in tests.",
+      "profile": "core",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": null
+    },
+    {
+      "id": "ifcopenshell",
+      "candidate": null,
+      "name": "IfcOpenShell",
+      "repo": "https://github.com/IfcOpenShell/IfcOpenShell",
+      "pinned_commit": "5dc77e2fecb95861e24d9408352bb8ead147c3aa",
+      "kind": "library",
+      "capability": "IFC4 authoring and schema validation",
+      "license": "LGPL-3.0-or-later",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "none at run time",
+      "package": {
+        "registry": "pypi",
+        "name": "ifcopenshell",
+        "version": "0.9.0.post1"
+      },
+      "install": [],
+      "mcp": null,
+      "state": "working",
+      "evidence": "Used for every IFC the studio writes; schema validation and read-back comparison run in tests.",
+      "profile": "core",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": null
+    },
+    {
+      "id": "bpy",
+      "candidate": null,
+      "name": "Blender as a Python module (bpy)",
+      "repo": null,
+      "pinned_commit": null,
+      "kind": "library",
+      "capability": "Headless modelling, Cycles renders, walkthrough frames, .blend and glTF export",
+      "license": "GPL-3.0",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "Linux x86-64, macOS arm64, Windows x64 (wheel needs Python 3.13)",
+      "gpu": "optional (CPU works)",
+      "network": "none at run time",
+      "package": {
+        "registry": "pypi",
+        "name": "bpy",
+        "version": "5.3.0"
+      },
+      "install": [
+        "uv sync --extra render"
+      ],
+      "mcp": null,
+      "state": "working",
+      "evidence": "bpy 5.3.0 rendered the reference room on CPU here (2 cores, about 13 s for two stills and 4 frames). A desktop Blender is used instead when found.",
+      "profile": "core",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": null
+    },
+    {
+      "id": "openhouse-3d",
+      "candidate": 1,
+      "name": "OpenHouse 3D",
+      "repo": "https://github.com/yunfanye/openhouse-3d",
+      "pinned_commit": "b6e5d9b40b9f1d2c12775d8fd5e6a370897cb907",
+      "kind": "cli + agent workflow",
+      "capability": "Listing photos to a photo-matched Blender model, renders and a walkthrough film",
+      "license": "MIT (code). Example assets are licensed separately: see ASSET_LICENSES.md upstream",
+      "host": "Blender 5.2.x",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "optional (CPU, Metal, OptiX, CUDA, HIP, oneAPI)",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "git clone https://github.com/yunfanye/openhouse-3d",
+        "python -m pip install -e '.[dev]'"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "visuals",
+      "secrets": [],
+      "notes": "It is a Blender pipeline an agent drives through its AGENTS.md, not a server. Upstream asks you to record photo rights before use. Upstream tests with Blender 5.2.1.",
+      "mcp_check": null
+    },
+    {
+      "id": "roomsmith",
+      "candidate": 2,
+      "name": "Roomsmith",
+      "repo": "https://github.com/Rumeasiyan/roomsmith",
+      "pinned_commit": "0e1c042cab0301d270e77575aa2dfbb028a5dab1",
+      "kind": "claude-code agents + cli",
+      "capability": "Room photos to a measured room model, scaled drawings, renders and a PDF report",
+      "license": "MIT",
+      "host": "Chrome or Chromium",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "cloud image-render backend",
+      "package": null,
+      "install": [
+        "git clone https://github.com/Rumeasiyan/roomsmith"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "survey",
+      "secrets": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "The drawing CLI is local and uses no AI. Renders go to a cloud image backend: upstream describes a free quota route and a paid OpenRouter route with a spend ceiling. Paid/cloud dependency for renders.",
+      "mcp_check": null
+    },
+    {
+      "id": "archlang",
+      "candidate": 3,
+      "name": "ArchLang",
+      "repo": "https://github.com/ChanMeng666/archlang",
+      "pinned_commit": "6ccee93e5804f75a78cf09f8a9e037959d10cbfe",
+      "kind": "mcp-server + cli + skills",
+      "capability": "Floor plans as code, compiled to SVG, DXF, PDF and PNG with lint and take-off",
+      "license": "MIT",
+      "host": "Node.js 18+",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "npm",
+        "name": "@chanmeng666/archlang",
+        "version": "1.69.0"
+      },
+      "install": [
+        "claude mcp add archlang -- npx -y @chanmeng666/archlang-mcp",
+        "npx -y skills add ChanMeng666/archlang --yes"
+      ],
+      "mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@chanmeng666/archlang-mcp@0.2.54"
+        ]
+      },
+      "state": "working",
+      "evidence": "CLI 1.69.0 compiled the reference room here to SVG and DXF and reported 20 m2, matching the studio model. Its MCP server (0.2.54) also ran here and answered `describe` and `compile`.",
+      "profile": "plans",
+      "secrets": [],
+      "notes": "Upstream also offers a hosted MCP endpoint; the studio uses the local one. ArchLang's Y axis points down; the studio adapter converts.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 12,
+        "detail": "Server 0.2.54 started with npx; `describe` and `compile` returned the reference room (20 m2, SVG)."
+      }
+    },
+    {
+      "id": "spatiallm",
+      "candidate": 4,
+      "name": "SpatialLM",
+      "repo": "https://github.com/manycore-research/SpatialLM",
+      "pinned_commit": "8913c44d84a450c53e9340b13317f8cf7144a738",
+      "kind": "research model (library)",
+      "capability": "Point cloud to structured layout: walls, doors, windows, furniture boxes",
+      "license": "Llama 3.2 Community License (repo LICENSE.txt). Check each model card for the weights' licence before use",
+      "host": "NVIDIA GPU with CUDA 12.4",
+      "host_cost": "hardware",
+      "platforms": "Linux with NVIDIA GPU",
+      "gpu": "required (CUDA 12.4)",
+      "network": "model weights from Hugging Face",
+      "package": null,
+      "install": [
+        "git clone https://github.com/manycore-research/SpatialLM",
+        "pip install poetry && poetry install"
+      ],
+      "mcp": null,
+      "state": "blocked",
+      "evidence": "Upstream requires Python 3.11 and CUDA 12.4. It cannot run on a CPU-only machine or on Apple silicon without CUDA. Not run here (no GPU).",
+      "profile": "gpu",
+      "secrets": [
+        "HF_TOKEN"
+      ],
+      "notes": "Input is a point cloud (for example from a video via a SLAM tool), not a single photo. Output is inferred geometry and must be marked so.",
+      "mcp_check": null
+    },
+    {
+      "id": "pascal-editor",
+      "candidate": 5,
+      "name": "Pascal Editor",
+      "repo": "https://github.com/pascalorg/editor",
+      "pinned_commit": "f0015e842542401a2b09f3e7236c85d19e891d0e",
+      "kind": "mcp-server + web editor + skills",
+      "capability": "Editable 3D building editor in the browser that agents can drive",
+      "license": "MIT",
+      "host": "Node.js and a WebGPU browser",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "npm",
+        "name": "@pascal-app/cli",
+        "version": "1.1.6"
+      },
+      "install": [
+        "claude mcp add --scope user pascal -- npx --yes --package=@pascal-app/cli pascal mcp connect",
+        "npx @pascal-app/cli editor",
+        "/plugin marketplace add pascalorg/editor"
+      ],
+      "mcp": {
+        "command": "npx",
+        "args": [
+          "--yes",
+          "--package=@pascal-app/cli@1.1.6",
+          "pascal",
+          "mcp",
+          "connect"
+        ]
+      },
+      "state": "working",
+      "evidence": "Its local MCP server ran here with no editor window and no account: the studio pushed the reference room's walls into a Pascal scene and read them back at the right lengths. The browser editor (WebGPU) itself was not opened.",
+      "profile": "model",
+      "secrets": [
+        "PASCAL_API_KEY"
+      ],
+      "notes": "Local use needs no account or key; the API key slot is only for the hosted workspace. `npx @pascal-app/cli editor` opens the browser editor, which is optional: the MCP server works without it.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 89,
+        "detail": "Server started with npx (CLI 1.1.6) with no editor window; `add_wall` built the reference room's four walls and `get_walls` returned lengths 5.4, 4, 5.4, 4 m. GLB export is refused in headless mode by upstream."
+      }
+    },
+    {
+      "id": "newera",
+      "candidate": 6,
+      "name": "3D New Era AI",
+      "repo": "https://github.com/leandrodaf/3d-new-era-ai",
+      "pinned_commit": "7bf2cdacea446b4b4cdcaa768dd1313bfa0deb16",
+      "kind": "desktop app with MCP",
+      "capability": "Walls, rooms and furniture drawn by the agent; exports PDF, SVG, DXF, GLB, OBJ",
+      "license": "Apache-2.0 (LICENSE-APACHE in repo)",
+      "host": "3D New Era AI desktop app",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "Install the app from the upstream releases page",
+        "claude mcp add --transport http newera http://127.0.0.1:7878/mcp",
+        "/plugin marketplace add leandrodaf/3d-new-era-ai"
+      ],
+      "mcp": {
+        "type": "http",
+        "url": "http://127.0.0.1:7878/mcp"
+      },
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "model",
+      "secrets": [],
+      "notes": "The MCP endpoint is served by the running app on loopback. Imports Sweet Home 3D files.",
+      "mcp_check": null
+    },
+    {
+      "id": "blender-mcp",
+      "candidate": 7,
+      "name": "MCP for Blender",
+      "repo": "https://github.com/ahujasid/mcp-for-blender",
+      "pinned_commit": "76da658ff1de1aa11549df8dcd4975b192b15a30",
+      "kind": "mcp-server + blender add-on",
+      "capability": "Drive an open Blender session: model, materials, render",
+      "license": "GPL-3.0-or-later (PyPI metadata). The repo also carries LICENSE-MIT and TERMS_AND_CONDITIONS.md",
+      "host": "Blender (desktop)",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "mcp-for-blender",
+        "version": "2.4.1"
+      },
+      "install": [
+        "uvx mcp-for-blender setup",
+        "uvx mcp-for-blender install-addon",
+        "claude mcp add blender uvx mcp-for-blender"
+      ],
+      "mcp": {
+        "command": "uvx",
+        "args": [
+          "mcp-for-blender"
+        ]
+      },
+      "state": "untested",
+      "evidence": "The MCP server (mcp-for-blender 2.4.1) starts here and lists 12 tools, but every real action needs a running Blender with the add-on, which this headless workspace does not have. No modelling call has been verified.",
+      "profile": "free",
+      "secrets": [],
+      "notes": "Runs arbitrary Python inside Blender: keep the approval prompt on. Its optional AI asset generators call third-party cloud services. Upstream says to install uv with the official installer, not pip.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 12,
+        "detail": "Server started with uvx (2.4.1) and listed its tools. `get_addon_status` answered that no Blender is reachable on localhost:9876, as expected without Blender."
+      }
+    },
+    {
+      "id": "blender-skills",
+      "candidate": 8,
+      "name": "Blender Skills",
+      "repo": "https://github.com/EL4CTEO/blender-skills",
+      "pinned_commit": "e21818b3bc3a27aba73f516722ddc95d82f18854",
+      "kind": "agent skills",
+      "capability": "Professional Blender workflows as skills: modelling, texturing, rendering, export, QA",
+      "license": "MIT",
+      "host": "Blender 5.2 LTS or newer",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "npm",
+        "name": "@el4cteo/blender-skills",
+        "version": "1.4.0"
+      },
+      "install": [
+        "npx @el4cteo/blender-skills",
+        "/plugin marketplace add EL4CTEO/blender-skills"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "visuals",
+      "secrets": [],
+      "notes": "Skills, not a server. Works with or without a Blender MCP server.",
+      "mcp_check": null
+    },
+    {
+      "id": "sketchup-mcp2",
+      "candidate": 9,
+      "name": "SketchUp MCP 2",
+      "repo": "https://github.com/zinin/sketchup-mcp2",
+      "pinned_commit": "0f2dfbf9f4f3f3bad2002c0a1d3fa9304deb96d0",
+      "kind": "mcp-server + sketchup extension",
+      "capability": "Drive SketchUp: geometry, components, export, viewport screenshots",
+      "license": "MIT",
+      "host": "SketchUp desktop (viewport screenshots need SketchUp 2026+)",
+      "host_cost": "paid, proprietary",
+      "platforms": "macOS, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "sketchup-mcp2",
+        "version": "0.5.0"
+      },
+      "install": [
+        "Install the .rbz from the upstream releases page in SketchUp",
+        "claude mcp add sketchup -- uvx sketchup-mcp2"
+      ],
+      "mcp": {
+        "command": "uvx",
+        "args": [
+          "sketchup-mcp2"
+        ],
+        "inject_secrets": true
+      },
+      "state": "untested",
+      "evidence": "The MCP server (0.5.0) starts here and lists 20 tools. It needs SketchUp with the extension and its token; neither was available, so no modelling call has been verified.",
+      "profile": "proprietary",
+      "secrets": [
+        "SKETCHUP_MCP_TOKEN"
+      ],
+      "notes": "Resolved from the brief's 'SketchUp MCP'. mhyrr/sketchup-mcp also exists but has no licence file. The connector is free; SketchUp is not.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 20,
+        "detail": "Server started with uvx (0.5.0) and listed its tools. `get_version` answered that SKETCHUP_MCP_TOKEN is not set, as expected without SketchUp."
+      }
+    },
+    {
+      "id": "autocad-mcp",
+      "candidate": 10,
+      "name": "AutoCAD MCP",
+      "repo": "https://github.com/thewisekape/autocad-mcp",
+      "pinned_commit": "7034dc444ba5b5680145a1eff52b4d83a262a75a",
+      "kind": "mcp-server",
+      "capability": "Drive AutoCAD / AutoCAD LT, or write DXF headless through ezdxf",
+      "license": "Apache-2.0",
+      "host": "AutoCAD LT 2024+ or AutoCAD (or none for its ezdxf backend)",
+      "host_cost": "paid, proprietary (headless DXF backend is free)",
+      "platforms": "Windows for AutoCAD backends; any for headless DXF",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "git clone https://github.com/thewisekape/autocad-mcp",
+        "uv pip install -e ."
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "proprietary",
+      "secrets": [],
+      "notes": "Launch needs the clone path (uv --directory <path> run python -m autocad_mcp), so it is not in the generated config until you set it. Alternatives checked: puran-water/autocad-mcp (MIT) and bimwright/dwg-mcp (Apache-2.0). The studio's own DXF writer covers the free path.",
+      "mcp_check": null
+    },
+    {
+      "id": "freecad-mcp",
+      "candidate": 11,
+      "name": "FreeCAD MCP",
+      "repo": "https://github.com/neka-nat/freecad-mcp",
+      "pinned_commit": "72ec8af8c2dd44455532c2aed643e93ff9cb7512",
+      "kind": "mcp-server + freecad add-on",
+      "capability": "Parametric parts and assemblies in FreeCAD",
+      "license": "MIT",
+      "host": "FreeCAD (desktop)",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "freecad-mcp",
+        "version": "0.1.33"
+      },
+      "install": [
+        "Install the add-on from the upstream repo in FreeCAD and start its RPC server",
+        "claude mcp add freecad -- uvx freecad-mcp"
+      ],
+      "mcp": {
+        "command": "uvx",
+        "args": [
+          "freecad-mcp"
+        ]
+      },
+      "state": "untested",
+      "evidence": "The MCP server (freecad-mcp 0.1.33, needs Python 3.12+) starts here and lists 18 tools, but every real action needs FreeCAD running with the add-on. No modelling call has been verified.",
+      "profile": "free",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 18,
+        "detail": "Server started with uvx (0.1.33) and listed its tools. `get_rpc_status` returned an error, as expected without FreeCAD running."
+      }
+    },
+    {
+      "id": "rvt-mcp",
+      "candidate": 12,
+      "name": "rvt-mcp (bimwright)",
+      "repo": "https://github.com/bimwright/rvt-mcp",
+      "pinned_commit": "ad2202c1f9fdcebaf099e51ddcd52dca7cb3cba6",
+      "kind": "mcp-server + revit add-in",
+      "capability": "Drive Autodesk Revit 2022-2027",
+      "license": "Apache-2.0",
+      "host": "Autodesk Revit 2022-2027",
+      "host_cost": "paid, proprietary",
+      "platforms": "Windows only",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "See upstream README: .NET 10 server plus a per-year Revit add-in"
+      ],
+      "mcp": null,
+      "state": "blocked",
+      "evidence": "Windows and a Revit licence are required, so it cannot be part of the free macOS/Linux path. Not run here.",
+      "profile": "proprietary",
+      "secrets": [],
+      "notes": "Resolved from the brief's 'BIMwright / rvt-mcp'. Alternative checked: mcp-servers-for-revit/mcp-servers-for-revit (MIT). The free route to Revit users is IFC export.",
+      "mcp_check": null
+    },
+    {
+      "id": "ifc-lite",
+      "candidate": 13,
+      "name": "ifc-lite",
+      "repo": "https://github.com/LTplus-AG/ifc-lite",
+      "pinned_commit": "b784e0dd03ac0013e67ce4d5df0196b1bc9a5c55",
+      "kind": "cli + mcp-server + sdk",
+      "capability": "Open, query, validate (IDS), schedule and export IFC; BCF; MCP server",
+      "license": "MPL-2.0",
+      "host": "Node.js",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "npm",
+        "name": "@ifc-lite/cli",
+        "version": "0.49.4"
+      },
+      "install": [
+        "claude mcp add ifc-lite -- npx -y @ifc-lite/cli mcp",
+        "npm install -g @ifc-lite/cli"
+      ],
+      "mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@ifc-lite/cli@0.49.4",
+          "mcp"
+        ]
+      },
+      "state": "working",
+      "evidence": "CLI 0.49.4 read the studio's IFC here: 0 geometry failures, both openings cut, space area 20 m2 in its schedule. Its MCP server also ran here: 161 tools, model audit 100/100.",
+      "profile": "bim",
+      "secrets": [],
+      "notes": "",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 161,
+        "detail": "Server started with npx (CLI 0.49.4); `model_info` and `model_audit` read the studio's IFC: 288 entities, audit score 100/100."
+      }
+    },
+    {
+      "id": "ddc-editor",
+      "candidate": 14,
+      "name": "OpenConstructionDesign",
+      "repo": "https://github.com/datadrivenconstruction/OpenConstructionDesign",
+      "pinned_commit": "30cb51e11f6835e5dde495c7d5cfea17755d65dc",
+      "kind": "desktop app with MCP",
+      "capability": "CAD/BIM editor an agent can drive; IFC and DWG oriented",
+      "license": "AGPL-3.0 (a commercial licence is offered upstream; data has its own DATA_LICENSES.md)",
+      "host": "OpenConstructionDesign app",
+      "host_cost": "free",
+      "platforms": "Windows x64, Linux x64, macOS (beta)",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "Download the app from the upstream releases page",
+        "claude mcp add --transport http ddc-editor http://127.0.0.1:47621/mcp --header \"Authorization: $DDC_AUTH\""
+      ],
+      "mcp": {
+        "type": "http",
+        "url": "http://127.0.0.1:47621/mcp",
+        "headers": {
+          "Authorization": "${DDC_AUTH}"
+        }
+      },
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "bim",
+      "secrets": [
+        "DDC_AUTH"
+      ],
+      "notes": "AGPL matters if you redistribute or host a modified version. The MCP endpoint is on loopback and needs the auth value the app shows.",
+      "mcp_check": null
+    },
+    {
+      "id": "mesh2cad",
+      "candidate": 15,
+      "name": "mesh2cad",
+      "repo": "https://github.com/emirmrkaljevic/mesh2cad",
+      "pinned_commit": "69234011b6bb1e2a57704a73bf6583fc87cf9418",
+      "kind": "cli + mcp-server",
+      "capability": "Mesh (STL/OBJ/PLY) to editable CAD: STEP with real planes and cylinders, plus CadQuery/OpenSCAD/FreeCAD scripts",
+      "license": "MIT",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "mesh2cad",
+        "version": "0.34.0"
+      },
+      "install": [
+        "claude mcp add mesh2cad -- uvx --from \"mesh2cad[mcp]==0.34.0\" mesh2cad mcp",
+        "Upstream's own form: pip install \"mesh2cad[mcp]\", then the command is `mesh2cad mcp`"
+      ],
+      "mcp": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "mesh2cad[mcp]==0.34.0",
+          "mesh2cad",
+          "mcp"
+        ]
+      },
+      "state": "working",
+      "evidence": "Resolved from the brief's 'mesh2cad' (emirmrkaljevic/mesh2cad, PyPI 0.34.0). Its MCP server ran here and converted a box mesh to a valid STEP solid with the right volume. Only tested on that simple part.",
+      "profile": "survey",
+      "secrets": [],
+      "notes": "Built for mechanical parts with planes, cylinders, cones and fillets. It is not a building scan-to-BIM tool: use it for fittings and components, not rooms.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 8,
+        "detail": "Server started with uvx (0.34.0); `report` and `convert` turned a 60 x 40 x 20 mm box STL into a valid STEP solid, volume 48000 mm3, 0 % error."
+      }
+    },
+    {
+      "id": "blendergis",
+      "candidate": 16,
+      "name": "BlenderGIS",
+      "repo": "https://github.com/domlysz/BlenderGIS",
+      "pinned_commit": "2add45ffec547f419cc77563a7fe976fd6c8f0c4",
+      "kind": "blender add-on",
+      "capability": "Real site terrain, OpenStreetMap buildings and georeferenced imagery inside Blender",
+      "license": "GPL-3.0",
+      "host": "Blender (desktop)",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "map tiles, OpenStreetMap and elevation services",
+      "package": null,
+      "install": [
+        "Download the repo as a zip and install it as a Blender add-on"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Repository confirmed; last upstream commit 2025-12-20. Compatibility with Blender 5.x was not verified.",
+      "profile": "site",
+      "secrets": [
+        "OPENTOPOGRAPHY_API_KEY"
+      ],
+      "notes": "No MCP of its own: an agent drives it through the Blender MCP. Elevation downloads need a free OpenTopography key and send the site location to that service.",
+      "mcp_check": null
+    },
+    {
+      "id": "ladybug",
+      "candidate": 17,
+      "name": "Ladybug (ladybug-core)",
+      "repo": "https://github.com/ladybug-tools/ladybug",
+      "pinned_commit": "e6a50bc2126fbebca5aa383383f94cbfa0598349",
+      "kind": "library",
+      "capability": "Weather data, sun path and environmental analysis",
+      "license": "AGPL-3.0",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "ladybug-core",
+        "version": "0.45.5"
+      },
+      "install": [
+        "uv sync --extra analysis"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Package ladybug-core 0.45.5 exists on PyPI. Not run here. The studio's built-in climate baseline (EPW parser and sun angles) is separate and is tested.",
+      "profile": "analysis",
+      "secrets": [],
+      "notes": "A Python library, not an MCP server. Daylight and energy simulation also need Radiance / EnergyPlus through Honeybee.",
+      "mcp_check": null
+    },
+    {
+      "id": "rhinomcp",
+      "candidate": null,
+      "name": "RhinoMCP",
+      "repo": "https://github.com/jingcheng-chen/rhinomcp",
+      "pinned_commit": "3c192bd8c800360f9fbce70d921d9d94bc7dc77f",
+      "kind": "mcp-server + rhino plug-in",
+      "capability": "Drive Rhino 8 and Grasshopper",
+      "license": "MIT",
+      "host": "Rhino 8.20+",
+      "host_cost": "paid, proprietary",
+      "platforms": "macOS, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "rhinomcp",
+        "version": "0.5.1"
+      },
+      "install": [
+        "Install the plug-in in Rhino (see upstream)",
+        "claude mcp add rhino -- uvx rhinomcp@latest"
+      ],
+      "mcp": {
+        "command": "uvx",
+        "args": [
+          "rhinomcp@0.5.1"
+        ]
+      },
+      "state": "untested",
+      "evidence": "The MCP server (0.5.1) starts here and lists 73 tools. It needs Rhino 8.20+, so no modelling call has been verified.",
+      "profile": "proprietary",
+      "secrets": [],
+      "notes": "Not in the original list. Added because Rhino and Grasshopper are common in practice.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "launches",
+        "tools": 73,
+        "detail": "Server started with uvx (0.5.1) and listed its tools. No tool was called: every one needs Rhino."
+      }
+    },
+    {
+      "id": "bonsai-mcp",
+      "candidate": null,
+      "name": "Bonsai MCP",
+      "repo": "https://github.com/JotaDeRodriguez/Bonsai_mcp",
+      "pinned_commit": "1d8478f5d235dc27e2ab905cd7640f14070a41b4",
+      "kind": "mcp-server + blender add-on",
+      "capability": "Native IFC authoring in Blender through Bonsai (formerly BlenderBIM)",
+      "license": "MIT",
+      "host": "Blender 4.0+ with the Bonsai add-on",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "git clone https://github.com/JotaDeRodriguez/Bonsai_mcp",
+        "see upstream for the uv launch line"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "bim",
+      "secrets": [],
+      "notes": "Not in the original list. Added as the free native-IFC authoring route. Launch needs the clone path.",
+      "mcp_check": null
+    },
+    {
+      "id": "qgis-mcp",
+      "candidate": null,
+      "name": "QGIS MCP",
+      "repo": "https://github.com/jjsantos01/qgis_mcp",
+      "pinned_commit": "e37bf6f095e1658a8939cb7d8467c1e61d138bd2",
+      "kind": "mcp-server + qgis plug-in",
+      "capability": "Drive QGIS: layers, processing, map export",
+      "license": "no licence file in the repository",
+      "host": "QGIS 3.x",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "See upstream: copy the plug-in into the QGIS profile, then launch with uv"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Repository confirmed; last upstream commit 2025-09-30; upstream says it was tested only on QGIS 3.22. No licence file, so reuse rights are unclear.",
+      "profile": "site",
+      "secrets": [],
+      "notes": "Not in the original list. Treat as use-at-your-own-risk until upstream adds a licence.",
+      "mcp_check": null
+    },
+    {
+      "id": "energyplus-mcp",
+      "candidate": null,
+      "name": "EnergyPlus MCP (LBNL)",
+      "repo": "https://github.com/LBNL-ETA/EnergyPlus-MCP",
+      "pinned_commit": "e73e2d6f61e1f6dabb1c180cd368c25bf1191e52",
+      "kind": "mcp-server (docker)",
+      "capability": "Load, edit, run and inspect EnergyPlus models",
+      "license": "LBNL licence (BSD-style, see License.txt upstream)",
+      "host": "Docker",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "See upstream: Docker-based launch with the repo mounted as a workspace"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "analysis",
+      "secrets": [],
+      "notes": "Not in the original list. Added for energy simulation. Launch needs the clone path.",
+      "mcp_check": null
+    },
+    {
+      "id": "openscad-mcp",
+      "candidate": null,
+      "name": "OpenSCAD MCP Server",
+      "repo": "https://github.com/jhacksman/OpenSCAD-MCP-Server",
+      "pinned_commit": "494bccf8d6ed0d3e01526a0c294099993e22f805",
+      "kind": "mcp-server",
+      "capability": "Parametric solids as OpenSCAD source, STL and previews",
+      "license": "MIT",
+      "host": "OpenSCAD",
+      "host_cost": "free",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": null,
+      "install": [
+        "git clone https://github.com/jhacksman/OpenSCAD-MCP-Server",
+        "uv sync --locked"
+      ],
+      "mcp": null,
+      "state": "untested",
+      "evidence": "Checked 2026-12-02: repository and pinned commit exist, licence file read, launch command taken from the upstream README. Not run here.",
+      "profile": "model",
+      "secrets": [],
+      "notes": "Not in the original list. Useful for 3D-printed maquettes and components. Launch needs the clone path.",
+      "mcp_check": null
+    },
+    {
+      "id": "build123d-mcp",
+      "candidate": null,
+      "name": "build123d MCP",
+      "repo": "https://github.com/pzfreo/build123d-mcp",
+      "pinned_commit": "a86c963e6191477af06fdc4dd910e306a45cecf1",
+      "kind": "mcp-server",
+      "capability": "Code-CAD with build123d: STEP, STL, SVG, DXF with measurement and validation",
+      "license": "Apache-2.0",
+      "host": null,
+      "host_cost": "none",
+      "platforms": "macOS, Linux, Windows",
+      "gpu": "no",
+      "network": "package download on install",
+      "package": {
+        "registry": "pypi",
+        "name": "build123d-mcp",
+        "version": "0.3.91"
+      },
+      "install": [
+        "claude mcp add build123d -- uv tool run --python 3.12 build123d-mcp@latest"
+      ],
+      "mcp": {
+        "command": "uv",
+        "args": [
+          "tool",
+          "run",
+          "--python",
+          "3.12",
+          "build123d-mcp@0.3.91"
+        ]
+      },
+      "state": "working",
+      "evidence": "Its MCP server ran here: built and measured a solid. No host application needed.",
+      "profile": "model",
+      "secrets": [],
+      "notes": "Not in the original list. No host application needed, so it is the lightest parametric CAD route.",
+      "mcp_check": {
+        "date": "2026-12-02",
+        "result": "calls-ok",
+        "tools": 48,
+        "detail": "Server 0.3.91 started with uv; `execute` built a 5400 x 4400 x 2700 mm shell and `measure` returned that bounding box."
+      }
+    }
+  ]
+}

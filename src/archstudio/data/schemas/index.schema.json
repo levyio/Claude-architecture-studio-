@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/levyio/Claude-architecture-studio-/schemas/index.schema.json",
+  "title": "Project index",
+  "description": "_studio/index.json: every file in the project, whichever program made it.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "next",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "next": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "sha256",
+          "size",
+          "kind",
+          "discipline",
+          "role",
+          "state",
+          "revision",
+          "stage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F-[0-9]{4,}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string"
+          },
+          "program": {
+            "type": "string"
+          },
+          "discipline": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "original",
+              "working",
+              "issued"
+            ]
+          },
+          "state": {
+            "enum": [
+              "WIP",
+              "SHARED",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[PC][0-9]{2,}$"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "derived_from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing": {
+            "type": "boolean"
+          },
+          "added": {
+            "type": "string"
+          },
+          "modified": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

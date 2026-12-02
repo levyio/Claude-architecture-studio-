@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "studio_version": "0.1.0",
+  "project_id": "b9fec6b2f629",
+  "name": "Reference room",
+  "number": "",
+  "code": "REFERE",
+  "client": "Studio self-test",
+  "address": "Synthetic reference site",
+  "jurisdiction": {
+    "country": "France",
+    "notes": ""
+  },
+  "stage": "0",
+  "created": "2026-12-02T13:12:33+00:00",
+  "created_by": "Test User",
+  "originator": "TES",
+  "units": {
+    "system": "metric",
+    "length": "mm",
+    "area": "m2",
+    "volume": "m3",
+    "angle": "deg",
+    "display_length": "mm"
+  },
+  "coordinate_system": {
+    "handedness": "right",
+    "x": "east",
+    "y": "north",
+    "z": "up",
+    "local_origin": "Inside south-west corner of the first surveyed space, finished floor level",
+    "true_north_deg": 0.0,
+    "crs": null,
+    "site_origin": {
+      "lat": 48.8566,
+      "lon": 2.3522
+    }
+  },
+  "scale_calibration": {
+    "method": "none",
+    "reference": "",
+    "confidence": 0.0,
+    "note": "Until a real measurement is recorded, reconstructed geometry is inferred."
+  },
+  "classification": "Uniclass 2015",
+  "brief": {
+    "project.type": "new-build",
+    "project.description": "Synthetic reference room with known dimensions (5000 × 4000 × 2700 mm) used to prove the pipeline end to end.",
+    "project.address": "Synthetic reference site",
+    "project.country": "France",
+    "brief.spaces": "One room, 20 m2",
+    "outputs.stage": "concept",
+    "site.latitude": 48.8566,
+    "site.longitude": 2.3522
+  },
+  "modified": "2026-12-02T13:12:33+00:00"
+}

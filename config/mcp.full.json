@@ -1,0 +1,107 @@
+{
+  "mcpServers": {
+    "studio": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "studio",
+        "mcp"
+      ]
+    },
+    "archlang": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@chanmeng666/archlang-mcp@0.2.54"
+      ]
+    },
+    "blender": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-for-blender"
+      ]
+    },
+    "freecad": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "freecad-mcp"
+      ]
+    },
+    "pascal": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package=@pascal-app/cli@1.1.6",
+        "pascal",
+        "mcp",
+        "connect"
+      ]
+    },
+    "ifc-lite": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ifc-lite/cli@0.49.4",
+        "mcp"
+      ]
+    },
+    "mesh2cad": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mesh2cad[mcp]==0.34.0",
+        "mesh2cad",
+        "mcp"
+      ]
+    },
+    "build123d": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "tool",
+        "run",
+        "--python",
+        "3.12",
+        "build123d-mcp@0.3.91"
+      ]
+    },
+    "newera": {
+      "type": "http",
+      "url": "http://127.0.0.1:7878/mcp"
+    },
+    "ddc-editor": {
+      "type": "http",
+      "url": "http://127.0.0.1:47621/mcp",
+      "headers": {
+        "Authorization": "${DDC_AUTH}"
+      }
+    },
+    "sketchup": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "studio",
+        "tools",
+        "launch",
+        "sketchup-mcp2"
+      ]
+    },
+    "rhino": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "rhinomcp@0.5.1"
+      ]
+    }
+  }
+}

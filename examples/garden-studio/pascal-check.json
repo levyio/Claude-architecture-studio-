@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "walls_sent": 8,
+  "walls_in_pascal": 8,
+  "wall_lengths_m_model": [
+    1.3,
+    3.0,
+    3.4,
+    4.0,
+    4.0,
+    4.2,
+    5.5,
+    7.4
+  ],
+  "wall_lengths_m_pascal": [
+    1.3,
+    3.0,
+    3.4,
+    4.0,
+    4.0,
+    4.2,
+    5.5,
+    7.4
+  ],
+  "openings_sent": 5,
+  "openings_in_pascal": 5,
+  "problems": [],
+  "scene_file": "<project>/03_model/pascal-scene.json",
+  "pascal_cli": "@pascal-app/cli@1.1.6"
+}

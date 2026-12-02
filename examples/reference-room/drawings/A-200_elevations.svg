@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica, Arial, sans-serif">
+<title>Elevations — Reference room</title>
+<rect width="420" height="297" fill="#fff"/>
+<rect x="10" y="10" width="400" height="277" fill="none" stroke="#111" stroke-width="0.5"/>
+<g id="elevation-south" stroke="#111" fill="none" stroke-width="0.25">
+<line x1="18.00" y1="118.50" x2="202.00" y2="118.50" stroke-width="0.5"/>
+<rect x="160.00" y="64.50" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="56.00" y="64.50" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="56.00" y="64.50" width="108.00" height="54.00" fill="#f1efe9"/>
+<rect x="101.00" y="76.50" width="18.00" height="42.00" fill="#d9c6ad"/>
+<text x="110.00" y="75.50" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">D-001</text>
+<text x="110.00" y="125.50" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#111" stroke="none">South elevation</text>
+<text x="110.00" y="130.00" font-size="2.4" text-anchor="middle" fill="#111" stroke="none">width 5400 · height 2700</text></g>
+<g id="elevation-east" stroke="#111" fill="none" stroke-width="0.25">
+<line x1="218.00" y1="118.50" x2="402.00" y2="118.50" stroke-width="0.5"/>
+<rect x="350.00" y="64.50" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="266.00" y="64.50" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="270.00" y="64.50" width="80.00" height="54.00" fill="#f1efe9"/>
+<text x="310.00" y="125.50" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#111" stroke="none">East elevation</text>
+<text x="310.00" y="130.00" font-size="2.4" text-anchor="middle" fill="#111" stroke="none">width 4400 · height 2700</text></g>
+<g id="elevation-north" stroke="#111" fill="none" stroke-width="0.25">
+<line x1="18.00" y1="243.00" x2="202.00" y2="243.00" stroke-width="0.5"/>
+<rect x="56.00" y="189.00" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="160.00" y="189.00" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="56.00" y="189.00" width="108.00" height="54.00" fill="#f1efe9"/>
+<rect x="95.00" y="201.00" width="30.00" height="24.00" fill="#cfe3ee"/>
+<text x="110.00" y="200.00" font-size="2.2" text-anchor="middle" fill="#111" stroke="none">WN-001</text>
+<text x="110.00" y="250.00" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#111" stroke="none">North elevation</text>
+<text x="110.00" y="254.50" font-size="2.4" text-anchor="middle" fill="#111" stroke="none">width 5400 · height 2700</text></g>
+<g id="elevation-west" stroke="#111" fill="none" stroke-width="0.25">
+<line x1="218.00" y1="243.00" x2="402.00" y2="243.00" stroke-width="0.5"/>
+<rect x="266.00" y="189.00" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="350.00" y="189.00" width="4.00" height="54.00" fill="#f1efe9"/>
+<rect x="270.00" y="189.00" width="80.00" height="54.00" fill="#f1efe9"/>
+<text x="310.00" y="250.00" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#111" stroke="none">West elevation</text>
+<text x="310.00" y="254.50" font-size="2.4" text-anchor="middle" fill="#111" stroke="none">width 4400 · height 2700</text></g>
+<line x1="10" y1="259" x2="410" y2="259" stroke="#111" stroke-width="0.35"/>
+<g fill="#111"><text x="14" y="268" font-size="4" font-weight="bold">Reference room</text><text x="14" y="275" font-size="3.4">Elevations</text><text x="14" y="281" font-size="2.4">All dimensions in millimetres. Not for construction. Requires professional review.</text><text x="354" y="268" font-size="3.4" font-weight="bold">A-200</text><text x="354" y="274" font-size="3">1:50 @ A3</text><text x="354" y="280" font-size="3">P01 · WIP</text></g>
+</svg>

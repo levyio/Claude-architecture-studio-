@@ -1,0 +1,95 @@
+{
+  "contract": "archstudio.handoff/1.0",
+  "task": "S1-05",
+  "title": "Regulatory context register",
+  "stage": "1",
+  "role": {
+    "id": "compliance-reviewer",
+    "name": "Compliance Reviewer",
+    "purpose": "Regulatory context, planning statements and compliance checklists. Flags everything for professional sign-off."
+  },
+  "project": {
+    "id": "b9fec6b2f629",
+    "name": "Reference room",
+    "folder": "<project>",
+    "units": {
+      "system": "metric",
+      "length": "mm",
+      "area": "m2",
+      "volume": "m3",
+      "angle": "deg",
+      "display_length": "mm"
+    },
+    "coordinate_system": {
+      "handedness": "right",
+      "x": "east",
+      "y": "north",
+      "z": "up",
+      "local_origin": "Inside south-west corner of the first surveyed space, finished floor level",
+      "true_north_deg": 0.0,
+      "crs": null,
+      "site_origin": {
+        "lat": 48.8566,
+        "lon": 2.3522
+      }
+    },
+    "scale_calibration": {
+      "method": "none",
+      "reference": "",
+      "confidence": 0.0,
+      "note": "Until a real measurement is recorded, reconstructed geometry is inferred."
+    }
+  },
+  "what_to_do": "List the planning policy and building regulations that apply in the project's country and what each needs from the design.",
+  "brief": {
+    "project.type": "new-build",
+    "project.description": "Synthetic reference room with known dimensions (5000 × 4000 × 2700 mm) used to prove the pipeline end to end.",
+    "project.address": "Synthetic reference site",
+    "project.country": "France",
+    "brief.spaces": "One room, 20 m2",
+    "outputs.stage": "concept",
+    "site.latitude": 48.8566,
+    "site.longitude": 2.3522
+  },
+  "inputs": [
+    {
+      "from_task": "S0-02",
+      "title": "Take the brief",
+      "status": "done",
+      "summary": "Brief written from 8 of 27 intake answers.",
+      "files": [
+        {
+          "id": "F-0002",
+          "path": "00_brief/project-brief.md",
+          "kind": "document",
+          "revision": "P01"
+        }
+      ]
+    }
+  ],
+  "required_outputs": [
+    "09_reports/regulatory-register.md"
+  ],
+  "acceptance": [
+    "Each entry names the regulation or policy, its source and the date checked",
+    "Nothing is stated as compliant; items are listed for professional review"
+  ],
+  "suggested_tools": [],
+  "rules": [
+    "Work only inside the project folder. Never modify anything in 01_survey/originals.",
+    "Register every file you produce in the index (register_output) with the task id.",
+    "Units are millimetres. Use the canonical model's axes and stable element ids.",
+    "Mark geometry honestly: measured, inferred, approved or synthetic. Photos alone give inferred geometry.",
+    "If information is missing, raise an RFI. Do not guess and do not invent data, rates or regulations.",
+    "Do not claim compliance. Regulatory, structural and safety matters are listed for professional review.",
+    "Ask before running arbitrary code in a host application or sending project data over the network."
+  ],
+  "open_rfis": [
+    {
+      "id": "RFI-001",
+      "question": "Unit rates for the cost plan (with source and date), or a cost per m²"
+    }
+  ],
+  "when_done": "Call task_complete (or: studio dept complete S1-05 --agent compliance-reviewer --outputs a,b) with a short summary and the files you produced.",
+  "issued": "2026-12-02T13:13:16+00:00"
+}
