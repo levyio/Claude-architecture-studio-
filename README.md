@@ -67,6 +67,54 @@ Stage 2 · Concept design
 
 Outputs of that run are in [examples/reference-room](examples/reference-room).
 
+## Blender and FreeCAD (the two host programs already wired in)
+
+Install Blender and FreeCAD, then connect each to its MCP server.
+
+```sh
+uvx mcp-for-blender setup
+```
+
+The Blender setup wizard can install its addon and configure selected MCP clients. Review changes and keep Blender open with the addon server active. See https://github.com/ahujasid/mcp-for-blender for manual setup.
+
+For FreeCAD:
+
+```sh
+git clone https://github.com/neka-nat/freecad-mcp.git
+```
+
+Copy `addon/FreeCADMCP` into the FreeCAD user addon directory, restart FreeCAD, select the MCP Addon workbench and start the RPC server. See https://github.com/neka-nat/freecad-mcp for platform-specific instructions.
+
+The included [.mcp.json](.mcp.json) uses the upstream documented server commands. If registering manually instead of using the included configuration, run:
+
+```sh
+claude mcp add --scope project --transport stdio blender -- uvx mcp-for-blender
+claude mcp add --scope project --transport stdio freecad -- uvx freecad-mcp
+```
+
+Avoid duplicate registrations. Review and approve the project servers, then verify:
+
+```sh
+claude mcp list
+claude
+```
+
+Verify real tool calls and resulting geometry before treating either as working; both are still marked untested in the matrix.
+
+## Intended pipeline
+
+Photo/video/scan → calibrated reconstruction → canonical building model → editable floor plan → CAD/BIM and visualization → IFC/DXF and environmental analysis.
+
+Built and tested so far: canonical building model → plan → IFC/DXF → visualization, on the synthetic reference room. Reconstruction from real imagery is the next stage.
+
+## Constraints
+
+- Free/open-source-first; proprietary CAD hosts are optional.
+- Keep local services on loopback and retain approvals for arbitrary code execution.
+- The studio's own dependencies are pinned in `uv.lock`. The `uvx` commands in `.mcp.json` follow upstream and are unpinned; the registry records the versions that were checked. Audit and pin before production.
+- Inferred geometry is not a measured survey; qualified review is required for construction and compliance.
+- Of the 17 candidate tools, two were run here (ArchLang, ifc-lite). The rest have been verified upstream but still need runtime testing with their host programs.
+
 ## What is and is not working
 
 Read [docs/STATUS.md](docs/STATUS.md) before relying on anything. In short:
