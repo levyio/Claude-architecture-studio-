@@ -334,14 +334,23 @@ def elevations_svg(model: dict, out: Path, *, project_name: str = "", drawing_no
                    revision: str = "P01", status: str = "WIP", sheet: str = "A3") -> dict:
     """Four orthographic elevations of the external walls, one per drawing side."""
     sheet_w, sheet_h = SHEETS[sheet]
-    views = {"South": [], "East": [], "North": [], "West": []}
-    order = {"S": "South", "E": "East", "N": "North", "W": "West"}
+    # A wall appears in every view its outside face is turned towards, so a diagonal wall
+    # is drawn (foreshortened) in two views instead of being dropped.
+    look = {"South": (0.0, -1.0), "East": (1.0, 0.0), "North": (0.0, 1.0), "West": (-1.0, 0.0)}
+    views: dict[str, list] = {name: [] for name in look}       # walls facing the viewer
+    edge_on: dict[str, list] = {name: [] for name in look}     # walls seen end-on (their thickness shows)
     for wall in model["walls"]:
         if not wall.get("external"):
             continue
-        side = compass(wall_bearing(model, wall))
-        if side in order:
-            views[order[side]].append(wall)
+        (_, _), (nx, ny) = wall_axes(wall)
+        side = _interior_side(model, wall)
+        ox, oy = -nx * side, -ny * side
+        for name, (dx, dy) in look.items():
+            facing = ox * dx + oy * dy
+            if facing > 0.17:                     # turned towards the viewer by more than about 10 degrees
+                views[name].append(wall)
+            elif facing > -0.17:
+                edge_on[name].append(wall)
     openings: dict[str, list] = {}
     for op in model["openings"]:
         openings.setdefault(op["wall"], []).append(op)
@@ -373,19 +382,19 @@ def elevations_svg(model: dict, out: Path, *, project_name: str = "", drawing_no
 
         s.append(f'<g id="elevation-{name.lower()}" stroke="#111" fill="none" stroke-width="0.25">')
         s.append(f'<line x1="{cx - cell_w / 2 + 8:.2f}" y1="{base:.2f}" x2="{cx + cell_w / 2 - 8:.2f}" y2="{base:.2f}" stroke-width="0.5"/>')
+        axis = 0 if horizontal else 1
+        for wall in edge_on[name]:
+            xs_ = [X(corner[axis]) for corner in wall_outline(wall)]
+            s.append(f'<rect x="{min(xs_):.2f}" y="{base - wall["height"] / scale:.2f}" width="{max(xs_) - min(xs_):.2f}" '
+                     f'height="{wall["height"] / scale:.2f}" fill="#f1efe9"/>')
         for wall in walls_:
-            a = wall["start"][0] if horizontal else wall["start"][1]
-            b = wall["end"][0] if horizontal else wall["end"][1]
-            ext = wall["thickness"] / 2 if not horizontal else 0
-            left, right = sorted((X(a), X(b)))
-            left -= ext / scale
-            right += ext / scale
+            xs_ = [X(corner[axis]) for corner in wall_outline(wall)]
+            left, right = min(xs_), max(xs_)
             s.append(f'<rect x="{left:.2f}" y="{base - wall["height"] / scale:.2f}" width="{right - left:.2f}" '
                      f'height="{wall["height"] / scale:.2f}" fill="#f1efe9"/>')
-            (ux, uy), _ = wall_axes(wall)
             for op in openings.get(wall["id"], []):
-                c = (wall["start"][0] + ux * op["offset"]) if horizontal else (wall["start"][1] + uy * op["offset"])
-                l_, r_ = sorted((X(c - op["width"] / 2), X(c + op["width"] / 2)))
+                ox_ = [X(corner[axis]) for corner in opening_outline(wall, op)]
+                l_, r_ = min(ox_), max(ox_)
                 y_top = base - (op.get("sill", 0) + op["height"]) / scale
                 fill = "#cfe3ee" if op["type"] == "window" else "#d9c6ad"
                 s.append(f'<rect x="{l_:.2f}" y="{y_top:.2f}" width="{r_ - l_:.2f}" height="{op["height"] / scale:.2f}" fill="{fill}"/>')

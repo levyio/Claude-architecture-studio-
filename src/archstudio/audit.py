@@ -69,10 +69,14 @@ def verify(project: Path) -> dict[str, Any]:
         if entry.get("prev") != prev:
             problems.append(f"line {number}: chain broken (an earlier line was changed or removed)")
         sig = entry.pop("sig", "")
+        expected = secrets.sign(json.dumps(entry, sort_keys=True, ensure_ascii=False))
         if sig:
-            expected = secrets.sign(json.dumps(entry, sort_keys=True, ensure_ascii=False))
             if expected and expected != sig:
                 problems.append(f"line {number}: signature does not match this install's audit key")
             signed += 1
+        elif expected:
+            # This install signs everything it writes, so an unsigned line was either written
+            # before setup or had its signature removed. Neither can be vouched for.
+            problems.append(f"line {number}: not signed (signature removed, or written before setup)")
         prev = hashlib.sha256(line.encode()).hexdigest()
     return {"ok": not problems, "events": len(lines), "signed": signed, "problems": problems}

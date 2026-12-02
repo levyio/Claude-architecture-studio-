@@ -22,7 +22,9 @@ Stage sign-offs need `STUDIO_OPERATOR_PIN`. The MCP server has no approve tool, 
 
 ## Audit log
 
-Each project has an append-only log (`_studio/audit.jsonl`). Every line stores the hash of the line before it and an HMAC made with `STUDIO_AUDIT_KEY`. `studio audit verify` reports a broken chain or a signature that does not match. If you rotate the audit key, older entries no longer verify as signed by this installation; the chain check still works.
+Each project has an append-only log (`_studio/audit.jsonl`). Every line stores the hash of the line before it and an HMAC made with `STUDIO_AUDIT_KEY`. `studio audit verify` reports a broken chain or a signature that does not match. An entry with no signature is reported too, so a signature cannot simply be deleted. If you rotate the audit key, older entries no longer verify as signed by this installation; the chain check still works.
+
+Limits: the log proves that what is there was not altered. It cannot prove that the most recent entries were not cut off the end, and someone holding your audit key can write a valid log. Copy the log elsewhere if you need stronger evidence.
 
 ## Network
 

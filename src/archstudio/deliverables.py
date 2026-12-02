@@ -365,7 +365,17 @@ def _render(project: Path, walkthrough: int) -> dict:
     return render.render(project / MODEL_FILE, project / "06_visuals", walkthrough=walkthrough, **quality)
 
 
+def _visuals_declined(project: Path) -> dict | None:
+    if _brief(project).get("outputs.visuals") is False:
+        return {"status": "skipped", "outputs": [],
+                "summary": "No renders or walkthrough: declined at intake (outputs.visuals)."}
+    return None
+
+
 def run_render(project: Path, task: dict) -> dict:
+    declined = _visuals_declined(project)
+    if declined:
+        return declined
     result = _render(project, walkthrough=0)
     outputs = [f"06_visuals/{name}" for name in ("render_exterior.png", "render_interior.png", "scene.blend",
                                                  "model.glb", "render_report.json")
@@ -513,6 +523,9 @@ def run_ga_drawings(project: Path, task: dict) -> dict:
 
 
 def run_walkthrough(project: Path, task: dict) -> dict:
+    declined = _visuals_declined(project)
+    if declined:
+        return declined
     result = _render(project, walkthrough=36)
     outputs = [f"06_visuals/{n}" for n in ("render_exterior.png", "render_interior.png", "walkthrough.mp4",
                                            "scene.blend", "model.glb") if (project / "06_visuals" / n).is_file()]
@@ -591,15 +604,16 @@ def run_issue(project: Path, task: dict) -> dict:
     for e in index.query(project):
         if not e["task"] or e["kind"] not in ("drawing", "bim", "schedule", "document") or e["path"].startswith("10_issue/"):
             continue
-        target = issue_dir / Path(e["path"]).name
+        target = issue_dir / e["path"]            # keep the folder: same-named files must not collide
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(project / e["path"], target)
         rel = target.relative_to(project).as_posix()
         outputs.append(rel)
-        rows.append([e["id"], Path(e["path"]).name, e["revision"], sha256_file(target)[:16]])
+        rows.append([e["id"], e["path"], e["revision"], sha256_file(target)[:16]])
         index.update(project, e["id"], actor=task["role"], state="SHARED")
     text = _head(project, "Transmittal", task)
     text += ("\nThe files below are collected in `10_issue/package/`. They become PUBLISHED only when a person "
              "signs off the issue (`studio approve S4-G`).\n\n")
-    text += _table(["Index", "File", "Rev", "SHA-256 (first 16)"], rows) + "\n"
+    text += _table(["Index", "File (under 10_issue/package/)", "Rev", "SHA-256 (first 16)"], rows) + "\n"
     outputs.append(_write(project, "10_issue/transmittal.md", text))
     return {"status": "done", "outputs": outputs, "summary": f"{len(rows)} file(s) packaged for issue."}

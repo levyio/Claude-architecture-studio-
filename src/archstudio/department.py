@@ -113,6 +113,10 @@ def refresh(project: Path) -> dict[str, Any]:
     state = load_state(project)
     scope = _scope(project)
     have = intake.answers(project)
+    held: dict[str, list[str]] = {}          # task id -> open RFIs that name it in `blocks`
+    for rfi in intake.open_rfis(project):
+        for task_id in rfi.get("blocks", []):
+            held.setdefault(task_id, []).append(rfi["id"])
     for t in tasks():
         st = state["tasks"][t["id"]]
         if SCOPE_ORDER[t["scope"]] > scope:
@@ -121,6 +125,11 @@ def refresh(project: Path) -> dict[str, Any]:
             continue
         if st["status"] == "out_of_scope":
             st["status"] = "waiting"
+        if st["status"] == "in_progress" and t["id"] in held:
+            # Work that was started and then hit a question stops until the answer arrives.
+            st["status"] = "awaiting_info"
+            st["note"] = "Waiting on " + ", ".join(held[t["id"]])
+            continue
         if st["status"] not in ("waiting", "ready", "awaiting_info"):
             continue
         deps_closed = all(state["tasks"][d]["status"] in CLOSED for d in t["depends_on"])
@@ -128,12 +137,12 @@ def refresh(project: Path) -> dict[str, Any]:
             st["status"] = "waiting"
             continue
         missing = [q for q in t.get("needs", []) if have.get(q) in (None, "", [])]
-        if missing:
+        if missing or t["id"] in held:
             st["status"] = "awaiting_info"
-            st["note"] = "Missing: " + ", ".join(missing)
+            st["note"] = ("Missing: " + ", ".join(missing)) if missing else "Waiting on " + ", ".join(held[t["id"]])
         else:
             st["status"] = "awaiting_approval" if t["runner"] == "gate" else "ready"
-            if st["note"].startswith("Missing:"):
+            if st["note"].startswith(("Missing:", "Waiting on")):
                 st["note"] = ""
     _save(project, state)
     return state
@@ -226,9 +235,12 @@ def complete(project: Path, task_id: str, *, actor: str, summary: str,
     t = task_by_id(task_id)
     if t["runner"] == "gate":
         raise StudioError(f"{t['id']} is a sign-off and can only be closed with: studio approve {t['id']}")
-    status = load_state(project)["tasks"][t["id"]]["status"]
+    status = refresh(project)["tasks"][t["id"]]["status"]
     if status in ("waiting", "out_of_scope", "awaiting_approval"):
         raise StudioError(f"{t['id']} is '{status}'; its dependencies are not complete.")
+    if status == "awaiting_info" and not skipped:
+        note = load_state(project)["tasks"][t["id"]]["note"]
+        raise StudioError(f"{t['id']} cannot be completed while information is outstanding. {note}")
     produced = list(outputs or [])
     if not skipped:
         absent = [o for o in (produced or t["outputs"]) if not (project / o).is_file()]

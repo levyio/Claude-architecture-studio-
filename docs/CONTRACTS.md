@@ -53,7 +53,7 @@ Native files (`.blend`, `.FCStd`, `.skp`, `.rvt`, `.3dm`, `.dwg`) are indexed wi
 
 ### P6 · Missing information
 
-When something needed is not known, the response is an RFI, not an assumption. An RFI records the question, who raised it and which tasks it blocks. A person answers it, or explicitly accepts an assumption, which is then recorded as `assumed` rather than `answered`. Rates, regulations and dimensions are never invented.
+When something needed is not known, the response is an RFI, not an assumption. An RFI records the question, who raised it and which tasks it blocks. A blocked task cannot start, be claimed or be completed while the RFI is open, and work already under way stops until it is answered. A person answers it, or explicitly accepts an assumption, which is then recorded as `assumed` rather than `answered`. Rates, regulations and dimensions are never invented.
 
 ### P7 · Approvals
 

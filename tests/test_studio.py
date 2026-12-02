@@ -113,6 +113,23 @@ def test_plan_svg_and_dxf_carry_the_right_dimensions(tmp_path):
     assert el["views"] == {"South": 1, "East": 1, "North": 1, "West": 1}
 
 
+def test_diagonal_walls_appear_in_the_elevations(tmp_path):
+    import math
+    model = rect_room_model()
+    c, s_ = math.cos(math.radians(45)), math.sin(math.radians(45))
+    rot = lambda p: [p[0] * c - p[1] * s_, p[0] * s_ + p[1] * c]
+    for wall in model["walls"]:
+        wall["start"], wall["end"] = rot(wall["start"]), rot(wall["end"])
+    for group in ("spaces", "slabs"):
+        for item in model[group]:
+            item["polygon"] = [rot(p) for p in item["polygon"]]
+    assert validate_model(model) == []
+    el = drawings.elevations_svg(model, tmp_path / "el.svg")
+    assert el["views"] == {"South": 2, "East": 2, "North": 2, "West": 2}   # each wall shows in two views
+    text = (tmp_path / "el.svg").read_text()
+    assert text.count(">D-001<") == 2 and text.count(">WN-001<") == 2
+
+
 def test_inferred_geometry_is_flagged_on_the_drawing(tmp_path):
     model = rect_room_model(status="inferred", source="photo", confidence=0.4)
     drawings.plan_svg(model, tmp_path / "plan.svg")
@@ -212,10 +229,20 @@ def test_index_knows_which_program_owns_a_file():
 def test_audit_log_detects_tampering(project):
     assert audit.verify(project)["ok"]
     log = project / audit.LOG
-    lines = log.read_text().splitlines()
+    original = log.read_text()
+    lines = original.splitlines()
     lines[0] = lines[0].replace("project.created", "project.erased")
     log.write_text("\n".join(lines) + "\n")
     assert not audit.verify(project)["ok"]
+    # Forging the LAST event and deleting its signature must not pass either.
+    lines = original.splitlines()
+    last = json.loads(lines[-1])
+    last.pop("sig")
+    last["actor"] = "someone-else"
+    lines[-1] = json.dumps(last, sort_keys=True)
+    log.write_text("\n".join(lines) + "\n")
+    result = audit.verify(project)
+    assert not result["ok"] and "not signed" in result["problems"][-1]
 
 
 # ── Intake and RFIs ──────────────────────────────────────────────────────────
@@ -371,8 +398,57 @@ def test_technical_scope_produces_schedules_quantities_and_an_issue_package(brie
     assert doors[0] == "ID,Wall,Width mm,Height mm,Status" and doors[1].startswith("D-001,W-001,900")
     assert "Net internal floor area,20.0,m2" in (briefed / "07_analysis/quantities.csv").read_text()
     assert (briefed / "04_drawings/A-200_elevations.svg").is_file()
-    assert (briefed / "10_issue/package/model.ifc").is_file()
+    assert (briefed / "10_issue/package/05_bim/model.ifc").is_file()
     assert "SHA-256" in (briefed / "10_issue/transmittal.md").read_text()
+
+
+def test_issue_package_keeps_same_named_files_apart(briefed):
+    from archstudio import deliverables
+    for rel, text in (("04_drawings/review.md", "drawing review"), ("09_reports/review.md", "report review")):
+        (briefed / rel).write_text(text)
+        index.register(briefed, rel, actor="design-reviewer", task="S4-06")
+    result = deliverables.run_issue(briefed, department.task_by_id("S4-07"))
+    assert (briefed / "10_issue/package/04_drawings/review.md").read_text() == "drawing review"
+    assert (briefed / "10_issue/package/09_reports/review.md").read_text() == "report review"
+    transmittal = (briefed / "10_issue/transmittal.md").read_text()
+    assert "04_drawings/review.md" in transmittal and "09_reports/review.md" in transmittal
+    assert len(result["outputs"]) == len(set(result["outputs"]))
+
+
+def test_an_open_rfi_holds_the_tasks_it_blocks(briefed):
+    rfi = intake.raise_rfi(briefed, "Which way does the plot face?", raised_by="site-analyst",
+                           blocks=["S1-03", "S1-05"])
+    department.run(briefed)
+    state = department.load_state(briefed)["tasks"]
+    assert state["S1-03"]["status"] == "awaiting_info" and rfi["id"] in state["S1-03"]["note"]
+    assert state["S1-05"]["status"] == "awaiting_info"
+    assert state["S2-01"]["status"] == "waiting"                   # downstream work does not start either
+    with pytest.raises(StudioError):
+        department.claim(briefed, "S1-05", "compliance-reviewer")
+    (briefed / "09_reports/regulatory-register.md").write_text("# Register\n")
+    with pytest.raises(StudioError):
+        department.complete(briefed, "S1-05", actor="compliance-reviewer", summary="done anyway")
+    intake.answer_rfi(briefed, rfi["id"], "South-west")
+    department.run(briefed)
+    state = department.load_state(briefed)["tasks"]
+    assert state["S1-03"]["status"] == "done" and state["S1-05"]["status"] == "ready"
+    # A question raised mid-task stops that task until it is answered.
+    department.claim(briefed, "S1-05", "compliance-reviewer")
+    own = intake.raise_rfi(briefed, "Is the building listed?", raised_by="compliance-reviewer", blocks=["S1-05"])
+    assert department.refresh(briefed)["tasks"]["S1-05"]["status"] == "awaiting_info"
+    intake.answer_rfi(briefed, own["id"], "No")
+    assert department.refresh(briefed)["tasks"]["S1-05"]["status"] == "ready"
+
+
+def test_declined_visuals_are_skipped_not_blocked(briefed, monkeypatch):
+    from archstudio import render
+    monkeypatch.setattr(render, "find_blender", lambda: {"mode": "none", "path": ""})
+    intake.set_answer(briefed, "outputs.visuals", "n")
+    department.run(briefed)
+    state = department.load_state(briefed)["tasks"]
+    assert state["S2-05"]["status"] == "skipped" and "declined" in state["S2-05"]["summary"]
+    assert state["S2-07"]["status"] == "done"                      # the report is not held up
+    assert "render_exterior" not in (briefed / "09_reports/stage-2-concept-report.md").read_text()
 
 
 # ── Climate ──────────────────────────────────────────────────────────────────
