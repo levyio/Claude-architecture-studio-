@@ -9,7 +9,7 @@ Stages follow the RIBA Plan of Work 2020 (0-4). Rough AIA equivalents: 0-1 Pre-d
 
 - **auto** tasks are done by the studio itself, deterministically. No AI is involved.
 - **agent** tasks are done by an AI agent in that role, from a written handoff (`_studio/handoffs/<task>.json`).
-- **sign-off** tasks are closed by a person with the operator PIN (`studio approve <task>`). Agents cannot close them.
+- **sign-off** tasks are closed by a person with the operator PIN (`studio approve <task>`). Agents cannot close them. A stage that is sent back stays shut and nothing is rerun by itself: the tasks that need rework are reopened (`studio dept reopen <task>`), redone, and the stage is put forward again (`studio dept resubmit <sign-off>`).
 
 Tasks in the same **wave** do not depend on each other and run in parallel. Waves run in order. `studio dept status` shows the live board; `studio dept next` says what can happen now.
 

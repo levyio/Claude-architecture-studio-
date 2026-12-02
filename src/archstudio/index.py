@@ -272,7 +272,12 @@ def import_path(project: Path, source: Path, dest_folder: str = "01_survey/origi
     source = source.expanduser()
     if not source.is_dir():
         return [import_file(project, source, dest_folder, actor=actor)]
-    files = [p for p in sorted(source.rglob("*")) if p.is_file() and p.name not in IGNORE_NAMES]
+    # Same exclusions as the index itself, so everything copied in is also indexed.
+    files = [p for p in sorted(source.rglob("*")) if p.is_file() and p.name not in IGNORE_NAMES
+             and p.name != "studio.project.json"
+             and not any(part in IGNORE_DIRS for part in p.relative_to(source).parts[:-1])]
+    if not files:
+        raise StudioError(f"Nothing to import in {source} (it is empty, or holds only ignored files).")
     for f in files:
         _check_source(f)
     base = project / dest_folder

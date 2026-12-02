@@ -11,7 +11,7 @@ Last checked 2026-12-02 on Linux x86-64, Python 3.13, 2 CPU cores, no GPU, no de
 | Project index | Tests: import copies and leaves sources untouched; an imported folder keeps its internal structure; stable ids that survive a rename or move; revision bump on change; a modified original stays flagged until its content is restored; owning program recognised by file type. |
 | Audit log | Tests: hash chain and signatures verify; an edited line is detected. |
 | Intake and RFIs | Tests: missing required answers open RFIs and hold the brief; answering closes them; pointed-to files are copied and indexed; a site measurement sets scale calibration. |
-| Department engine | Tests: dependency waves, parallel groups, automatic runs, handoffs, completion only when outputs exist, sign-off refused to agents and to a wrong PIN, return-with-comments reopens the stage, blocked tasks retried on the next run. Six processes updating twelve tasks at once lose no update (a per-project file lock; without it the same test loses updates). |
+| Department engine | Tests: dependency waves, parallel groups, automatic runs, handoffs, completion only when outputs exist, sign-off refused to agents and to a wrong PIN, a returned stage is held until its tasks are reworked and it is resubmitted, an open question holds the tasks it blocks, blocked tasks retried on the next run. Six processes updating twelve tasks at once lose no update (a per-project file lock; without it the same test loses updates). |
 | Reference room, 5000 × 4000 × 2700 mm | Tests: area exactly 20.00 m², external 5400 × 4400 mm, no overlapping wall solids. |
 | Plans | SVG sheet at 1:50 on A3 with title block; DXF R2018 on AIA layers with four real dimensions (4000, 4400, 5000, 5400), audited clean, stable ids in extended data. |
 | Elevations | Four orthographic elevations from the model. |
@@ -60,7 +60,7 @@ SketchUp, Rhino and AutoCAD connectors are free, but the programs are not. They 
 - **An interior walkthrough path.** The film is an orbit around the building.
 - **ArchLang beyond simple plans.** Import and export cover axis-aligned rectangular rooms with `walls from rooms`; the export maps centred openings only. Other plans are refused with a reason.
 - **Pascal round trip.** The model goes into Pascal; changes made in Pascal do not come back yet.
-- **Tidy dimensions on multi-room plans.** Per-room dimension chains can run through labels in small rooms.
+- **Tidy dimensions on multi-room plans.** Per-room dimension chains can run through labels in small rooms. Rooms that are not rectangles parallel to the axes get an area but no clear dimensions.
 - **A Windows installer.**
 - **Continuous integration.** No GitHub Actions workflow is included, so no CI minutes are used. Tests run locally in about five seconds.
 

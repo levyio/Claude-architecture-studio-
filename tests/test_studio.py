@@ -93,6 +93,12 @@ def test_invalid_models_are_rejected(project):
         bad["openings"][0][field] = value
         assert validate_model(bad), f"{field}={value} must be rejected"
     assert validate_model({"schema_version": "1.0"})              # malformed input gives problems, not a crash
+    twin = rect_room_model()
+    twin["openings"].append(dict(twin["openings"][0], id="D-002"))          # a second door in the same place
+    assert any("overlap" in p for p in validate_model(twin))
+    stacked = rect_room_model()
+    stacked["openings"].append(dict(stacked["openings"][0], id="WN-009", type="window", height=400, sill=2200))
+    assert validate_model(stacked) == []                                    # a fanlight above the door is fine
 
 
 def test_plan_svg_and_dxf_carry_the_right_dimensions(tmp_path):
@@ -128,6 +134,27 @@ def test_diagonal_walls_appear_in_the_elevations(tmp_path):
     assert el["views"] == {"South": 2, "East": 2, "North": 2, "West": 2}   # each wall shows in two views
     text = (tmp_path / "el.svg").read_text()
     assert text.count(">D-001<") == 2 and text.count(">WN-001<") == 2
+
+
+def test_rotated_rooms_get_no_false_dimensions_and_north_follows_the_site(tmp_path):
+    import math
+    model = rect_room_model()
+    c, s_ = math.cos(math.radians(45)), math.sin(math.radians(45))
+    rot = lambda p: [p[0] * c - p[1] * s_, p[0] * s_ + p[1] * c]
+    for wall in model["walls"]:
+        wall["start"], wall["end"] = rot(wall["start"]), rot(wall["end"])
+    for group in ("spaces", "slabs"):
+        for item in model[group]:
+            item["polygon"] = [rot(p) for p in item["polygon"]]
+    drawings.plan_svg(model, tmp_path / "rot.svg", true_north_deg=90)
+    text = (tmp_path / "rot.svg").read_text()
+    assert ">6364<" not in text and "6364 ×" not in text          # no bounding-box "room size"
+    assert "20.00 m²" in text                                      # the area is still right
+    assert 'id="north"' in text and 'transform="rotate(90.00' in text
+    dxf = drawings.plan_dxf(model, tmp_path / "rot.dxf")
+    assert dxf["dimensions"] == 2                                  # overall only, no per-room chains
+    drawings.plan_svg(rect_room_model(), tmp_path / "plain.svg")
+    assert 'transform="rotate(0.00' in (tmp_path / "plain.svg").read_text()
 
 
 def test_inferred_geometry_is_flagged_on_the_drawing(tmp_path):
@@ -217,6 +244,19 @@ def test_importing_a_folder_keeps_its_structure(project, tmp_path):
     assert sorted(e["path"] for e in third) == ["01_survey/originals/scan_1/buffers/mesh.bin",
                                                 "01_survey/originals/scan_1/room.gltf"]
     assert index.verify(project)["ok"]
+    # Folders the index ignores are not copied in, so the import cannot fail half way.
+    repo_like = tmp_path / "asset"
+    (repo_like / ".git").mkdir(parents=True)
+    (repo_like / ".git" / "HEAD").write_text("ref: refs/heads/main")
+    (repo_like / "__pycache__").mkdir()
+    (repo_like / "__pycache__" / "x.pyc").write_bytes(b"0")
+    (repo_like / "model.gltf").write_text("{}")
+    assert [e["path"] for e in index.import_path(project, repo_like)] == ["01_survey/originals/asset/model.gltf"]
+    assert not (project / "01_survey/originals/asset/.git").exists()
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(StudioError):
+        index.import_path(project, empty)
 
 
 def test_index_knows_which_program_owns_a_file():
@@ -374,16 +414,37 @@ def test_blocked_tasks_are_retried_on_the_next_run(briefed, monkeypatch):
     assert state["S2-05"]["status"] == "done" and state["S2-07"]["status"] == "done"
 
 
-def test_returning_a_stage_reopens_its_reports(briefed):
+def test_a_returned_stage_is_held_until_reworked_and_resubmitted(briefed):
     for task in department.tasks():
         if task["stage"] in ("0", "1", "2") and task["runner"] != "gate":
             department.set_status(briefed, task["id"], "done", by="test")
     department.refresh(briefed)
-    department.approve(briefed, "S2-G", secrets.load()["STUDIO_OPERATOR_PIN"], approved=False,
-                       comment="Window too small")
+    pin = secrets.load()["STUDIO_OPERATOR_PIN"]
+    with pytest.raises(StudioError):
+        department.approve(briefed, "S2-G", pin, approved=False, comment="")       # a return needs a reason
+    department.approve(briefed, "S2-G", pin, approved=False, comment="Window too small")
+    # Running the department must not regenerate the same package and reopen the gate by itself.
+    department.run(briefed)
     state = department.load_state(briefed)["tasks"]
-    assert state["S2-G"]["status"] == "waiting" and state["S2-07"]["status"] == "ready"
-    assert "Window too small" in state["S2-07"]["note"]
+    assert state["S2-G"]["status"] == "waiting" and "Window too small" in state["S2-G"]["note"]
+    assert state["S2-02"]["status"] == "done" and department.board(briefed)["awaiting_approval"] == []
+    with pytest.raises(StudioError):
+        department.approve(briefed, "S2-G", pin)
+    # Rework: reopening the model reopens everything built on it.
+    reset = department.reopen(briefed, "S2-01", reason="Enlarge the window")
+    assert {"S2-02", "S2-03", "S2-07", "S2-08"} <= set(reset)
+    state = department.load_state(briefed)["tasks"]
+    assert state["S2-01"]["status"] == "ready" and state["S2-02"]["status"] == "waiting"
+    for task in department.tasks():
+        if task["stage"] == "2" and task["runner"] != "gate":
+            department.set_status(briefed, task["id"], "done", by="test")
+    assert department.refresh(briefed)["tasks"]["S2-G"]["status"] == "waiting"    # still held
+    with pytest.raises(StudioError):
+        department.resubmit(briefed, "S2-G", summary="")
+    department.resubmit(briefed, "S2-G", summary="Window widened to 1800")
+    assert department.board(briefed)["awaiting_approval"] == ["S2-G"]
+    department.approve(briefed, "S2-G", pin)
+    assert all(not errs for errs in contracts.check_project(briefed).values())
 
 
 def test_technical_scope_produces_schedules_quantities_and_an_issue_package(briefed):

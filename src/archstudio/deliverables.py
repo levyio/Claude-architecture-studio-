@@ -261,7 +261,8 @@ def _plan_set(project: Path, task: dict, revision: str = "P01") -> tuple[list[st
     rec = load_project(project)
     model = load_model(project)
     svg = drawings.plan_svg(model, project / "04_drawings/A-100_ground-floor-plan.svg",
-                            project_name=rec["name"], revision=revision)
+                            project_name=rec["name"], revision=revision,
+                            true_north_deg=float(rec["coordinate_system"].get("true_north_deg") or 0.0))
     dxf = drawings.plan_dxf(model, project / "04_drawings/A-100_ground-floor-plan.dxf")
     if dxf["audit_errors"]:
         raise StudioError(f"DXF audit reported {dxf['audit_errors']} error(s).")

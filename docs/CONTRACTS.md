@@ -65,7 +65,7 @@ When something needed is not known, the response is an RFI, not an assumption. A
 | Send project data over the network (terrain services, cloud renders, hosted editors) | The agent, after the user agrees |
 | Switch on tools that download packages at run time | The user: `studio tools enable` |
 
-Every approval and rejection is written to the audit log.
+Every approval and rejection is written to the audit log. A stage that is returned is held: rerunning the automatic tasks does not reopen it. The tasks that need rework are reopened, redone, and the stage is resubmitted with a note of what changed.
 
 ### P8 · Review before a stage closes
 

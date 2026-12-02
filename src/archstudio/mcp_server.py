@@ -245,7 +245,8 @@ def build_server():
         """Write the dimensioned plan (SVG sheet and DXF) from the model and read the DXF back."""
         p = _project(project)
         rec, model = load_project(p), load_model(p)
-        svg = drawings.plan_svg(model, p / "04_drawings/A-100_ground-floor-plan.svg", project_name=rec["name"])
+        svg = drawings.plan_svg(model, p / "04_drawings/A-100_ground-floor-plan.svg", project_name=rec["name"],
+                                true_north_deg=float(rec["coordinate_system"].get("true_north_deg") or 0.0))
         dxf = drawings.plan_dxf(model, p / "04_drawings/A-100_ground-floor-plan.dxf")
         for rel in ("04_drawings/A-100_ground-floor-plan.svg", "04_drawings/A-100_ground-floor-plan.dxf"):
             index.register(p, rel, actor="technical-designer", derived_from=[MODEL_FILE])

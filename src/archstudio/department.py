@@ -136,13 +136,18 @@ def refresh(project: Path) -> dict[str, Any]:
         if not deps_closed:
             st["status"] = "waiting"
             continue
+        if st.get("returned"):
+            st["status"] = "waiting"
+            st["note"] = (f"Returned: {st['returned']} — rework (studio dept reopen <task>), "
+                          f"then: studio dept resubmit {t['id']}")
+            continue
         missing = [q for q in t.get("needs", []) if have.get(q) in (None, "", [])]
         if missing or t["id"] in held:
             st["status"] = "awaiting_info"
             st["note"] = ("Missing: " + ", ".join(missing)) if missing else "Waiting on " + ", ".join(held[t["id"]])
         else:
             st["status"] = "awaiting_approval" if t["runner"] == "gate" else "ready"
-            if st["note"].startswith(("Missing:", "Waiting on")):
+            if st["note"].startswith(("Missing:", "Waiting on", "Returned:")):
                 st["note"] = ""
     _save(project, state)
     return state
@@ -279,14 +284,65 @@ def approve(project: Path, task_id: str, pin: str, *, approved: bool = True, com
                 if e["path"].startswith("10_issue/"):
                     index.update(project, e["id"], actor=actor, state="PUBLISHED")
     else:
-        # Sent back: the stage report and review reopen so the comments are dealt with.
+        # Sent back. Nothing is rerun automatically: regenerating the same files would put the
+        # same package straight back in front of the person who rejected it. The gate stays
+        # shut until the rework is done (reopen the tasks concerned) and it is resubmitted.
+        if not comment.strip():
+            raise StudioError("Say what needs to change when returning a stage.")
         st = set_status(project, t["id"], "waiting", by=actor, note=f"Returned: {comment}")
-        for dep in t["depends_on"]:
-            set_status(project, dep, "ready", note=f"Reopened by {t['id']}: {comment}")
+        state = load_state(project)
+        state["tasks"][t["id"]]["returned"] = comment
+        _save(project, state)
     audit.record(project, "gate.approved" if approved else "gate.returned",
                  {"task": t["id"], "comment": comment}, actor=actor)
     refresh(project)
     return st
+
+
+@locked
+def reopen(project: Path, task_id: str, *, reason: str, actor: str = "user") -> list[str]:
+    """Send a finished task back for rework. Everything built on it reopens too."""
+    t = task_by_id(task_id)
+    if t["runner"] == "gate":
+        raise StudioError(f"{t['id']} is a sign-off. Reopen the task that needs rework instead.")
+    state = load_state(project)
+    if state["tasks"][t["id"]]["status"] not in ("done", "skipped", "blocked", "failed"):
+        raise StudioError(f"{t['id']} is '{state['tasks'][t['id']]['status']}'; there is nothing to reopen.")
+    downstream: list[str] = []
+    frontier = [t["id"]]
+    while frontier:
+        current = frontier.pop()
+        for other in tasks():
+            if current in other["depends_on"] and other["id"] not in downstream:
+                downstream.append(other["id"])
+                frontier.append(other["id"])
+    set_status(project, t["id"], "ready", by=actor, note=f"Reopened: {reason}")
+    reset = []
+    for other_id in downstream:
+        if state["tasks"][other_id]["status"] in ("done", "skipped", "in_progress", "blocked", "failed",
+                                                   "awaiting_approval"):
+            set_status(project, other_id, "waiting", note=f"Waiting on rework of {t['id']}")
+            reset.append(other_id)
+    audit.record(project, "task.reopened", {"task": t["id"], "reason": reason, "also_reset": reset}, actor=actor)
+    refresh(project)
+    return reset
+
+
+@locked
+def resubmit(project: Path, gate_id: str, *, summary: str, actor: str = "user") -> dict[str, Any]:
+    """Put a returned stage back in front of the person signing off, saying what changed."""
+    t = task_by_id(gate_id)
+    state = load_state(project)
+    st = state["tasks"][t["id"]]
+    if t["runner"] != "gate" or not st.get("returned"):
+        raise StudioError(f"{t['id']} has not been returned, so there is nothing to resubmit.")
+    if not summary.strip():
+        raise StudioError("Say what was changed in response to the comments.")
+    returned = st.pop("returned")
+    st["note"] = f"Resubmitted after '{returned}': {summary}"
+    _save(project, state)
+    audit.record(project, "gate.resubmitted", {"task": t["id"], "returned": returned, "summary": summary}, actor=actor)
+    return refresh(project)["tasks"][t["id"]]
 
 
 # ── Board ────────────────────────────────────────────────────────────────────

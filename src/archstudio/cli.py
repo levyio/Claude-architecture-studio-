@@ -254,6 +254,15 @@ def cmd_dept(args) -> int:
                 ui.info(f"Your answer: {r['rfi']}  {r['question']}")
             for g in nxt["needs_user"]["approvals"]:
                 ui.info(f"Your sign-off: studio approve {g}")
+    elif args.action == "reopen":
+        reset = department.reopen(project, args.task, reason=args.summary or "rework", actor=args.agent)
+        ui.ok(f"{args.task.upper()} reopened." + (f" Also waiting again: {', '.join(reset)}." if reset else ""))
+        print(department.render_board(project))
+    elif args.action == "resubmit":
+        department.resubmit(project, args.task, summary=args.summary or "", actor=args.agent)
+        ui.ok(f"{args.task.upper()} resubmitted for sign-off.")
+        department.run(project, on_event=_events)
+        print(department.render_board(project))
     elif args.action == "claim":
         doc = department.claim(project, args.task, args.agent)
         _print_json(doc)
@@ -287,7 +296,12 @@ def cmd_approve(args) -> int:
     department.approve(project, args.task, pin, approved=not returned,
                        comment=args.return_comment if returned else (args.comment or ""))
     ui.ok(f"{args.task.upper()} " + ("returned with comments." if returned else "approved."))
-    department.run(project, on_event=_events)
+    if returned:
+        ui.info("Nothing was rerun. Rework what the comments ask for, then resubmit:")
+        ui.info("  studio dept reopen <task> --summary \"why\"     # for each task that has to be redone")
+        ui.info(f"  studio dept resubmit {args.task.upper()} --summary \"what changed\"")
+    else:
+        department.run(project, on_event=_events)
     ui.info("")
     print(department.render_board(project))
     return 0
@@ -393,7 +407,8 @@ def cmd_export(args) -> int:
     project = _p(args)
     rec, model = load_project(project), load_model(project)
     if args.what in ("plans", "all"):
-        svg = drawings.plan_svg(model, project / "04_drawings/A-100_ground-floor-plan.svg", project_name=rec["name"])
+        svg = drawings.plan_svg(model, project / "04_drawings/A-100_ground-floor-plan.svg", project_name=rec["name"],
+                                true_north_deg=float(rec["coordinate_system"].get("true_north_deg") or 0.0))
         dxf = drawings.plan_dxf(model, project / "04_drawings/A-100_ground-floor-plan.dxf")
         ui.ok(f"Plan sheet {svg['scale']} and DXF ({dxf['dimensions']} dimensions, audit errors {dxf['audit_errors']}).")
     if args.what in ("ifc", "all"):
@@ -630,7 +645,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("dept", cmd_dept, "the department board")
     s.add_argument("action", nargs="?", default="status",
-                   choices=["status", "run", "next", "claim", "complete", "handoff", "roles"])
+                   choices=["status", "run", "next", "claim", "complete", "handoff", "roles", "reopen", "resubmit"])
     s.add_argument("task", nargs="?")
     s.add_argument("--agent", default="agent"); s.add_argument("--summary"); s.add_argument("--outputs")
     s.add_argument("--skip", action="store_true"); s.add_argument("--md", action="store_true")
@@ -695,7 +710,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error('usage: studio rfi answer RFI-001 "the answer"')
     if args.command == "rfi" and args.action == "raise" and not (args.text or args.id):
         parser.error('usage: studio rfi raise "the question"')
-    if args.command == "dept" and args.action in ("claim", "complete", "handoff") and not args.task:
+    if args.command == "dept" and args.action in ("claim", "complete", "handoff", "reopen", "resubmit") and not args.task:
         parser.error(f"`studio dept {args.action}` needs a task id")
     if args.command == "tools" and args.action in ("show", "enable", "disable", "launch") and not args.ids:
         parser.error(f"`studio tools {args.action}` needs at least one integration id")

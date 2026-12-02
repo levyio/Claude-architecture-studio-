@@ -46,9 +46,22 @@ def _interior_side(model: dict, wall: dict) -> int:
     return best
 
 
+def _axis_aligned_box(polygon: list) -> tuple[float, float, float, float] | None:
+    """(x0, y0, x1, y1) when the polygon is a rectangle parallel to the axes, else None.
+
+    Clear dimensions are only drawn for these: a bounding box is not a room size
+    for a rotated or irregular room, and a wrong dimension is worse than none.
+    """
+    xs = sorted({round(p[0], 3) for p in polygon})
+    ys = sorted({round(p[1], 3) for p in polygon})
+    if len(polygon) == 4 and len(xs) == 2 and len(ys) == 2:
+        return xs[0], ys[0], xs[1], ys[1]
+    return None
+
+
 def plan_svg(model: dict, out: Path, *, title: str = "Ground floor plan",
              project_name: str = "", drawing_no: str = "A-100", revision: str = "P01",
-             status: str = "WIP", sheet: str = "A3") -> dict:
+             status: str = "WIP", sheet: str = "A3", true_north_deg: float = 0.0) -> dict:
     sheet_w, sheet_h = SHEETS[sheet]
     x0, y0, x1, y1 = bounds(model)
     mw, mh = x1 - x0, y1 - y0
@@ -131,14 +144,16 @@ def plan_svg(model: dict, out: Path, *, title: str = "Ground floor plan",
     s.append('<g id="labels" fill="#111">')
     for sp in model["spaces"]:
         cx, cy = P(*polygon_centroid(sp["polygon"]))
-        xs = [p[0] for p in sp["polygon"]]
-        ys = [p[1] for p in sp["polygon"]]
+        box = _axis_aligned_box(sp["polygon"])
         area = polygon_area(sp["polygon"]) / 1e6
         s.append(f'<text x="{cx:.2f}" y="{cy - 2.5:.2f}" font-size="3.5" font-weight="bold" '
                  f'text-anchor="middle">{escape(sp["name"])}</text>')
-        s.append(f'<text x="{cx:.2f}" y="{cy + 1.8:.2f}" font-size="2.5" text-anchor="middle">'
-                 f'{max(xs) - min(xs):.0f} × {max(ys) - min(ys):.0f}</text>')
-        s.append(f'<text x="{cx:.2f}" y="{cy + 5.4:.2f}" font-size="2.5" text-anchor="middle">'
+        line_y = cy + 1.8
+        if box:
+            s.append(f'<text x="{cx:.2f}" y="{line_y:.2f}" font-size="2.5" text-anchor="middle">'
+                     f'{box[2] - box[0]:.0f} × {box[3] - box[1]:.0f}</text>')
+            line_y += 3.6
+        s.append(f'<text x="{cx:.2f}" y="{line_y:.2f}" font-size="2.5" text-anchor="middle">'
                  f'{area:.2f} m² · {escape(sp["id"])}</text>')
     s.append('</g>')
 
@@ -166,17 +181,17 @@ def plan_svg(model: dict, out: Path, *, title: str = "Ground floor plan",
     s += dim((x0, y0), (x1, y0), (0, -DIM_GAP), f"{mw:.0f}")
     s += dim((x1, y0), (x1, y1), (DIM_GAP, 0), f"{mh:.0f}")
     for sp in model["spaces"]:
-        xs = [p[0] for p in sp["polygon"]]
-        ys = [p[1] for p in sp["polygon"]]
-        if len(sp["polygon"]) == 4:
+        box = _axis_aligned_box(sp["polygon"])
+        if box:
+            bx0, by0, bx1, by1 = box
             # Width chain sits near the top of the room, clear of door swings.
-            s += dim((min(xs), max(ys)), (max(xs), max(ys)), (0, -450), f"{max(xs) - min(xs):.0f}")
-            s += dim((min(xs), min(ys)), (min(xs), max(ys)), (350, 0), f"{max(ys) - min(ys):.0f}")
+            s += dim((bx0, by1), (bx1, by1), (0, -450), f"{bx1 - bx0:.0f}")
+            s += dim((bx0, by0), (bx0, by1), (350, 0), f"{by1 - by0:.0f}")
     s.append('</g>')
 
     # North arrow and scale bar.
     nx_, ny_ = sheet_w - MARGIN - 14, MARGIN + 16
-    s.append(f'<g id="north" stroke="#111" fill="#111"><line x1="{nx_}" y1="{ny_ + 7}" x2="{nx_}" y2="{ny_ - 7}" stroke-width="0.3"/>'
+    s.append(f'<g id="north" stroke="#111" fill="#111" transform="rotate({float(true_north_deg):.2f} {nx_} {ny_})"><line x1="{nx_}" y1="{ny_ + 7}" x2="{nx_}" y2="{ny_ - 7}" stroke-width="0.3"/>'
              f'<polygon points="{nx_},{ny_ - 9} {nx_ - 2},{ny_ - 4} {nx_ + 2},{ny_ - 4}"/>'
              f'<text x="{nx_}" y="{ny_ - 10.5}" font-size="3" text-anchor="middle" stroke="none">N</text></g>')
     bar_m = 1 if scale <= 50 else (5 if scale <= 200 else 10)
@@ -275,11 +290,11 @@ def plan_dxf(model: dict, out: Path, *, title: str = "Ground floor plan") -> dic
     dims = [((x0, y0), (x1, y0), (x0, y0 - DIM_GAP), 0),
             ((x1, y0), (x1, y1), (x1 + DIM_GAP, y0), 90)]
     for sp in model["spaces"]:
-        if len(sp["polygon"]) == 4:
-            xs = [p[0] for p in sp["polygon"]]
-            ys = [p[1] for p in sp["polygon"]]
-            dims.append(((min(xs), max(ys)), (max(xs), max(ys)), (min(xs), max(ys) - 450), 0))
-            dims.append(((min(xs), min(ys)), (min(xs), max(ys)), (min(xs) + 350, min(ys)), 90))
+        box = _axis_aligned_box(sp["polygon"])
+        if box:
+            bx0, by0, bx1, by1 = box
+            dims.append(((bx0, by1), (bx1, by1), (bx0, by1 - 450), 0))
+            dims.append(((bx0, by0), (bx0, by1), (bx0 + 350, by0), 90))
     for p1, p2, base, angle in dims:
         d = msp.add_linear_dim(base=base, p1=p1, p2=p2, angle=angle, dimstyle=dimstyle,
                                override=override, dxfattribs={"layer": "A-ANNO-DIMS"})

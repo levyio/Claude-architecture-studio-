@@ -238,6 +238,19 @@ def _geometry_problems(model: dict) -> list[str]:
             problems.append(f"{op['id']}: head is above the top of wall {wall['id']}")
         if op.get("type") not in ("door", "window"):
             problems.append(f"{op['id']}: type must be door or window")
+    by_wall: dict[str, list[dict]] = {}
+    for op in model.get("openings", []):
+        if op.get("wall") in walls and op.get("width", 0) > 0 and op.get("height", 0) > 0:
+            by_wall.setdefault(op["wall"], []).append(op)
+    for ops in by_wall.values():
+        for i, a in enumerate(ops):
+            for b in ops[i + 1:]:
+                along = min(a["offset"] + a["width"] / 2, b["offset"] + b["width"] / 2) - max(
+                    a["offset"] - a["width"] / 2, b["offset"] - b["width"] / 2)
+                up = min(a.get("sill", 0) + a["height"], b.get("sill", 0) + b["height"]) - max(
+                    a.get("sill", 0), b.get("sill", 0))
+                if along > 1e-6 and up > 1e-6:      # they share wall area: quantities would be wrong
+                    problems.append(f"{a['id']} and {b['id']} overlap on wall {a['wall']}")
     for space in model.get("spaces", []):
         if len(space.get("polygon", [])) < 3:
             problems.append(f"{space.get('id')}: polygon needs at least 3 points")
