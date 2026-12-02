@@ -41,3 +41,17 @@ Start by listing the exact MCP install commands and a minimal working config.
 - Start with a free Blender/FreeCAD/IFC path; investigate optional SketchUp, Revit and AutoCAD profiles separately. Support macOS arm64 and Linux where practical, and isolate Windows-only adapters. Identify CPU/GPU/CUDA constraints and paid/cloud dependencies.
 - Deliver a reproducible installation guide, architecture diagram, integration matrix for all 17 candidates, staged implementation, executable smoke tests, example project, and clear record of what is working, blocked, or untested. Commit incremental working changes; do not overwrite existing user work.
 - Begin with the upstream-verified starter in README.md; expand .mcp.json only when each integration has a confirmed launch command. Verify with claude mcp list and actual tool calls, not merely server registration.
+
+## Working in this repository (added with the studio foundation)
+
+The brief above is the goal. This section is how the repository works now. Status against the brief is in `docs/STATUS.md`; keep it truthful.
+
+- Run things with `uv run studio …` and tests with `uv run pytest`. Both must pass before a commit.
+- The integration registry is `src/archstudio/data/integrations.json`. Change a tool's `state` to `working` only after running it, and say what was run in `evidence`. Then regenerate the matrix: `uv run studio tools matrix --write`.
+- The department is `src/archstudio/data/department.json`. After changing it run `uv run studio agents`, which regenerates `.claude/agents/`, `.claude/commands/` and `docs/DEPARTMENT.md`. A test fails if they are stale.
+- Add an entry to `.mcp.json` only when its launch command is confirmed upstream and recorded in the registry (`uv run studio tools mcp-config <id> --write`).
+- Never write secrets into the repository. The credentials file lives in the user's config folder; do not read it, and do not add tools that expose it.
+- Stage sign-offs are for a person. Do not add an approve tool to the MCP server or pass the operator PIN on the user's behalf.
+- User projects live in `projects/` (git-ignored). Do not modify files under any project's `01_survey/originals/`.
+
+To run a project as the department: `/studio-start` for a new one, `/studio-run` to continue, `/studio-status` for the board.
